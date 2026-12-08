@@ -1,0 +1,38 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: campus-management
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 本机/生产均通过外部配置注入；仓库内只保留占位符
+    # 本地开发：在项目根目录 config/application-local.yml 配置（已被 .gitignore 忽略）
+    url: jdbc:mysql://localhost:3306/campus?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:CHANGE_ME}
+  sql:
+    init:
+      # 真实 MySQL 环境由 DBA/开发者手动执行 db/schema.sql 与 db/data.sql
+      mode: never
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+campus:
+  jwt:
+    # 生产环境务必替换为随机长密钥（>=32 字节）
+    secret: campus-management-demo-secret-key-change-me-in-production-2026
+    expire-hours: 8
+
+logging:
+  level:
+    com.campus: info

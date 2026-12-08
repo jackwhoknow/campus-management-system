@@ -1,0 +1,36 @@
+package com.campus.finance.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.campus.finance.entity.FinBill;
+import com.campus.finance.vo.BillVO;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+@Mapper
+public interface FinBillMapper extends BaseMapper<FinBill> {
+
+    @Select("""
+            <script>
+            SELECT f.*, s.student_no, s.name AS student_name, c.name AS class_name
+            FROM fin_bill f
+            LEFT JOIN stu_student s ON s.id = f.student_id
+            LEFT JOIN org_class c ON c.id = s.class_id
+            <where>
+              <if test="keyword != null and keyword != ''">
+                AND (s.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR s.student_no LIKE CONCAT('%', #{keyword}, '%'))
+              </if>
+              <if test="status != null">AND f.status = #{status}</if>
+              <if test="semester != null and semester != ''">AND f.semester = #{semester}</if>
+            </where>
+            ORDER BY f.id DESC
+            </script>
+            """)
+    IPage<BillVO> selectPageVO(Page<BillVO> page,
+                               @Param("keyword") String keyword,
+                               @Param("status") Integer status,
+                               @Param("semester") String semester);
+}
