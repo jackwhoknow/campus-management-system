@@ -105,7 +105,7 @@ $env:JAVA_HOME = "D:\Data\campus-management-system\.tools\jdk-17.0.21.1+2"
 
 - 前端端口：`5173`
 - 代理规则：`/api` → `http://localhost:8080`
-- 因此前端代码统一请求 `/api/...`，不需要写死后端域名，也不依赖 CORS（开发期仍保留后端 CORS 配置）。
+- 因此前端代码统一请求 `/api/v1/...`；Vite 代理仍监听 `/api` 并转发，不需要写死后端域名，也不依赖 CORS（开发期仍保留后端 CORS 配置）。
 
 ### 3.3 前端依赖安装与启动（基础设施完成后可用）
 ```powershell

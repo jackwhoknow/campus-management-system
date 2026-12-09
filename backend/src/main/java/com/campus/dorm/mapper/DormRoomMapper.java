@@ -22,6 +22,7 @@ public interface DormRoomMapper extends BaseMapper<DormRoom> {
             FROM dorm_room r
             LEFT JOIN dorm_building b ON b.id = r.building_id
             <where>
+              AND r.deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (r.room_no LIKE CONCAT('%', #{keyword}, '%') OR b.name LIKE CONCAT('%', #{keyword}, '%'))
               </if>
@@ -43,6 +44,7 @@ public interface DormRoomMapper extends BaseMapper<DormRoom> {
             FROM dorm_room r
             LEFT JOIN dorm_building b ON b.id = r.building_id
             <where>
+              AND r.deleted = 0
               <if test="buildingId != null">AND r.building_id = #{buildingId}</if>
               <if test="keyword != null and keyword != ''">
                 AND (r.room_no LIKE CONCAT('%', #{keyword}, '%') OR b.name LIKE CONCAT('%', #{keyword}, '%'))

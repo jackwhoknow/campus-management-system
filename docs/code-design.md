@@ -92,7 +92,7 @@ backend/src/main/java/com/campus/
 | `BizException` | 业务异常，带 `code`，由全局处理器转成统一响应 |
 | `GlobalExceptionHandler` | 业务异常、参数校验、唯一键冲突、未知异常统一兜底 |
 | `MybatisPlusConfig` | 注册分页插件（单页最大 200 条）、BCrypt Bean |
-| `WebConfig` | 注册 `AuthInterceptor`（`/api/**`，排除登录）、开发期 CORS |
+| `WebConfig` | 注册 `AuthInterceptor`（`/api/**`，排除 `/api/v1/auth/login`）、开发期 CORS |
 | `JwtUtil` | 签发/解析 JWT；claims 含 uid、username、realName、roles、perms |
 | `AuthContext` | 请求级 `ThreadLocal<CurrentUser>`，请求结束清理 |
 | `AuthInterceptor` | 校验 Bearer token、写入上下文、校验 `@RequirePermission` |
@@ -129,12 +129,12 @@ backend/src/main/java/com/campus/
 ## 6. JWT 与权限拦截落点
 
 ```
-登录 POST /api/auth/login
+登录 POST /api/v1/auth/login
   → 校验账号/密码/状态
   → 查询角色、权限码、菜单
   → JWT(uid, username, realName, roles, perms) + 菜单树返回
 
-业务请求 /api/**
+业务请求 /api/v1/**
   → AuthInterceptor 解析 Bearer token
   → CurrentUser 写入 AuthContext
   → 读取方法/类上的 @RequirePermission
@@ -167,13 +167,15 @@ backend/src/main/java/com/campus/
 - 用户角色：先分页查用户，再用当前页用户 ID 集合**一次**查 `sys_user_role`，在内存中按用户分组（只处理当前页数据）。
 - 仪表盘：`GROUP BY` 院系统计、账单状态统计、`SUM(amount-paid_amount)`，均为数据库聚合。
 
+> 关联名称优先用 JOIN 取“当前值”。若后续引入开课/选课/账单快照冗余，必须遵循第 12.3 节的单写源与刷新规则，禁止主数据与交易表双向多处写。
+
 ---
 
 ## 8. 命名与编码规范
 
 - **数据库**：表名小写下划线（`sys_user`、`edu_enrollment`），主键 `id BIGINT AUTO_INCREMENT`，时间字段 `create_time`，金额 `DECIMAL`，状态 `TINYINT`。
 - **Java**：类名大驼峰，方法/字段小驼峰；实体与表对应（`EduOffering` → `edu_offering`）；VO 以 `VO` 结尾，DTO 以 `Request` 结尾。
-- **REST**：资源复数、全小写；分页 `GET /api/{resources}`，新增 `POST`，修改 `PUT /{id}`，删除 `DELETE /{id}`；子资源用 `/api/{module}/{resources}`。
+- **REST**：资源复数、全小写；分页 `GET /api/v1/{resources}`，新增 `POST`，修改 `PUT /{id}`，删除 `DELETE /{id}`；子资源用 `/api/v1/{module}/{resources}`。
 - **权限码**：`system:user:add`、`academic:grade:edit`，新增资源必须同步菜单/按钮数据。
 - **枚举**：状态 1 启用/正常，0 停用；学生 1 在读、2 休学、3 毕业；账单 1 未缴、2 部分、3 已缴。
 - **事务**：涉及多表写入（用户+角色、角色+菜单、选课校验+写入）加 `@Transactional`。
@@ -253,15 +255,79 @@ frontend/src/
 | 测试 | 无自动化测试 | 补充接口冒烟测试与关键业务单测 | 中 |
 | 审计字段 | 仅 `create_time`，无 `update_time`、操作人 | 真实学校定制时补审计字段与操作日志 | 低 |
 | 逻辑删除 | 物理删除 | 若有留痕要求，统一加 `deleted` 并启用 MP 逻辑删除 | 低 |
-| H2 demo | `application-demo.yml` 已存在，且有 H2 依赖与 `cnt` 别名兼容处理 | 待用户决定保留或移除 | 待定 |
+| H2 demo | `application-demo.yml` 已存在，且有 H2 依赖与 `cnt` 别名兼容处理 | 保留，仅用于冒烟；真实路径走 MySQL | 已锁定 |
 
 ---
 
 ## 11. 面向真实学校定制的扩展点
 
 1. 新增业务模块：按 `模块/controller-service-mapper-entity-vo` 复制，菜单与权限点入库即可接入。
-2. 字段扩展：实体 + 表 + VO + 前端配置；通用 `CrudPage` 的字段配置可快速落地。
+2. 字段扩展：定制字段走 `sys_entity_ext` 扩展表或规则配置 JSON，不给业务主表加列；主表字段只增不删，旧字段标记废弃。详见第 12 节。
 3. 组织架构深化：若院系/专业/班级层级变化，仅影响 student 模块与相关下拉端点。
 4. 成绩模型：若拆出 `edu_grade`（补考/重修），只影响 academic 模块与成绩页，选课接口保持不变。
 5. 权限细化：如改数据权限（院系隔离），在 Service 层统一注入数据范围条件，不改 Controller。
-6. 部署：前端静态资源 + Nginx 反代 `/api`，后端无状态可水平扩展；JWT 密钥与数据库连接全部外置。
+6. 部署：前端静态资源 + Nginx 反代 `/api`（若启用 v1 则为 `/api/v1`），后端无状态可水平扩展；JWT 密钥与数据库连接全部外置。
+
+---
+
+## 12. 稳定性、冗余与兼容性落地约束
+
+> 本节是设计约束，不要求现在改表或改代码；与现有实现冲突的项见 architecture.md 第 10.7 节。
+
+### 12.1 分层与写入口
+
+1. L1 核心主数据（院系/专业/班级/学生/教师/课程）只允许所属模块 Service 写入；其他模块只能通过 Mapper 做只读查询。
+2. L3 交易数据（开课/选课/住宿/账单）由所属模块 Service 在事务内写入；跨模块校验只读，不反向调用其他 Service。
+3. 易变规则（选课限制、成绩计算、审批、宿舍分配、收费）不得硬编码在 Service；后续统一从 `sys_rule` 读取，按作用域与生效区间取版本。
+4. 删除主数据前必须检查引用；引用检查放在 Service，不依赖数据库外键。
+
+### 12.2 扩展字段
+
+- 统一通过 `sys_entity_ext` 读写：`entity_type + entity_id + field_key` 唯一定位；`value_type` 决定校验与反序列化。
+- 字段定义放 `sys_ext_field`（label、type、required、options、status），Service 先校验定义再写值。
+- 禁止用 `field_key` 拼接 SQL；查询扩展字段必须参数化，并对 `(entity_type, field_key)` 建索引。
+- 扩展字段不参与核心列表排序/过滤；确需过滤时，建专用索引表或物化列，不在 EAV 表上全表扫描。
+- 主表字段只增不删：新增列 → 回填 → 旧字段标记 `@Deprecated`/文档废弃；至少跨一个发布周期再评估移除；禁止原地改语义/类型。
+- JSON 列只用于规则配置或非索引元数据，不用于核心业务字段。
+
+### 12.3 冗余与快照
+
+- 每个冗余字段只有一个写入源；禁止课程 Service 与开课 Service 同时写 `course_name` 这类双向写。
+- 快照字段命名带 `_snapshot` 语义（DTO/VO 与文档明确标注），与实时 JOIN 字段区分。
+- 开课、选课、账单允许保存“当时名称/学分/金额”快照；学生院系/专业/班级名称默认不存，列表用 JOIN 取当前值。
+- 快照只在创建/生成时写入，不随主数据改名自动刷新；如需同步当前名称，走显式管理操作并留审计。
+- 学生名称类“当前展示冗余”若启用，由学生 Service 单写，组织改名后异步刷新，允许 ≤5 分钟不一致。
+- 计数类冗余（如 `selected_count`）由选课 Service 在同一事务内增减；不存计数时一律用聚合查询。
+- 权限、状态、金额计算、唯一键、ID 不允许冗余。
+
+### 12.4 健壮性
+
+- **审计**：核心表具备 `create_time/update_time/create_by/update_by`；用 MyBatis-Plus `MetaObjectHandler` 统一填充，禁止各 Service 手写。
+- **软删除**：核心主数据具备 `deleted` 与 `@TableLogic`；关系表与选课/住宿交易表保持物理删除；删除前仍做引用检查。
+- **乐观锁**：交易表与易并发编辑表加 `version` 与 `@Version`；更新失败返回“数据已被修改，请刷新”。
+- **唯一约束**：业务编码、学号/工号、关系组合键、选课组合键必须唯一；Service 捕获唯一键异常并转稳定业务错误。
+- **幂等**：新增/选课/缴费支持 `Idempotency-Key`；无键时用自然唯一键（如 `student_id + offering_id`）兜底，重复请求返回同一结果。
+- **引用检查**：按 architecture.md 10.4 的矩阵逐项实现；被引用时拒绝删除或转逻辑删除。
+- **无物理外键**：写入前校验父记录存在；定期巡检孤立行；巡检只告警，不自动级联删除。
+- **并发**：选课容量用条件更新或行锁；编辑用乐观锁；事务内不做远程调用/长耗时操作。
+- **一致性巡检**：定时检查孤立行、计数与明细、当前展示型冗余漂移；历史快照不自动修复。
+
+### 12.5 接口兼容
+
+- 已统一前缀 `/api/v1`；旧 `/api` 不再提供。破坏性变更只能进入 v2。
+- v1 内只增不改：新增可选字段/端点/枚举值；不重命名、不删除、不改类型与含义。
+- 字段废弃：文档/OpenAPI 标记 deprecated，至少保留一个发布周期（建议 90 天）；前端忽略未知字段。
+- 错误码：`0` 成功；建议稳定码段（1xxx 认证、2xxx 参数、3xxx 权限、4xxx 业务、5xxx 系统）；已发布码不复用。当前 400/401/403/500 需在 v1 冻结前统一映射。
+- 分页/响应结构 `{code,message,data}`、`{records,total,page,size}` 不在 v1 内改形。
+- 破坏性变更只能进 v2；v1 与 v2 并行期至少覆盖一个迁移周期。
+
+### 12.6 多学校
+
+- v1 不引入 `school_id`，按单学校运行；不写死“学校只有一所”的业务常量。
+- 当前学校上下文后续统一从租户/`AuthContext` 获取；主键保持全局唯一，避免未来加租户时重建主键。
+- 若确认多学校，必须一次性加 `sys_school`、所有业务表 `school_id`、`(school_id, ...)` 组合唯一键、租户拦截器与种子数据；不做零散加列。
+
+### 12.7 待确认项
+
+与 architecture.md 10.7 一致，未决项包括：软删除字段范围、扩展/规则表建设时点、快照冗余字段范围、教学班/账单组合唯一键、幂等键、`school_id`（已定暂不引入）。审计、version、`/api/v1` 已完成迁移。
+

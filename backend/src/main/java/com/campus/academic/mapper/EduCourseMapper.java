@@ -20,6 +20,7 @@ public interface EduCourseMapper extends BaseMapper<EduCourse> {
             FROM edu_course c
             LEFT JOIN org_dept d ON d.id = c.dept_id
             <where>
+              AND c.deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (c.name LIKE CONCAT('%', #{keyword}, '%') OR c.code LIKE CONCAT('%', #{keyword}, '%'))
               </if>
@@ -36,6 +37,7 @@ public interface EduCourseMapper extends BaseMapper<EduCourse> {
             <script>
             SELECT id, code, name, credit FROM edu_course
             <where>
+              AND deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (name LIKE CONCAT('%', #{keyword}, '%') OR code LIKE CONCAT('%', #{keyword}, '%'))
               </if>

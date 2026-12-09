@@ -19,6 +19,7 @@ public interface FinBillMapper extends BaseMapper<FinBill> {
             LEFT JOIN stu_student s ON s.id = f.student_id
             LEFT JOIN org_class c ON c.id = s.class_id
             <where>
+              AND f.deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (s.name LIKE CONCAT('%', #{keyword}, '%')
                      OR s.student_no LIKE CONCAT('%', #{keyword}, '%'))

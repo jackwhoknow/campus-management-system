@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/dorm")
+@RequestMapping("/api/v1/dorm")
 public class DormController {
 
     private final DormBuildingService buildingService;

@@ -21,6 +21,7 @@ public interface OrgClassMapper extends BaseMapper<OrgClass> {
             LEFT JOIN org_major m ON m.id = c.major_id
             LEFT JOIN org_dept d ON d.id = m.dept_id
             <where>
+              AND c.deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (c.name LIKE CONCAT('%', #{keyword}, '%') OR c.counselor LIKE CONCAT('%', #{keyword}, '%'))
               </if>
@@ -40,6 +41,7 @@ public interface OrgClassMapper extends BaseMapper<OrgClass> {
             LEFT JOIN org_major m ON m.id = c.major_id
             LEFT JOIN org_dept d ON d.id = m.dept_id
             <where>
+              AND c.deleted = 0
               <if test="majorId != null">AND c.major_id = #{majorId}</if>
             </where>
             ORDER BY c.id

@@ -1,7 +1,7 @@
 package com.campus.academic.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.campus.common.LogicEntity;
+
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -9,10 +9,8 @@ import java.time.LocalDateTime;
 
 @Data
 @TableName("edu_offering")
-public class EduOffering {
+public class EduOffering extends LogicEntity {
 
-    @TableId(type = IdType.AUTO)
-    private Long id;
     private Long courseId;
     private Long teacherId;
     private String semester;
@@ -20,5 +18,4 @@ public class EduOffering {
     private String location;
     private Integer capacity;
     private Integer status;
-    private LocalDateTime createTime;
 }

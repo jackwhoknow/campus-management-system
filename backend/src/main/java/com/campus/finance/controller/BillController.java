@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/finance/bills")
+@RequestMapping("/api/v1/finance/bills")
 public class BillController {
 
     private final BillService billService;

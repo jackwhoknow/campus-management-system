@@ -1,16 +1,14 @@
 package com.campus.student.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.campus.common.LogicEntity;
+
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 @Data
 @TableName("org_major")
-public class OrgMajor {
+public class OrgMajor extends LogicEntity {
 
-    @TableId(type = IdType.AUTO)
-    private Long id;
     private String code;
     private String name;
     private Long deptId;

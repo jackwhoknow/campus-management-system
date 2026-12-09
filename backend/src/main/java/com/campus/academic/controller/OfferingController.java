@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/offerings")
+@RequestMapping("/api/v1/offerings")
 public class OfferingController {
 
     private final OfferingService offeringService;

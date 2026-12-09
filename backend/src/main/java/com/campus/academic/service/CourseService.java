@@ -38,10 +38,12 @@ public class CourseService extends ServiceImpl<EduCourseMapper, EduCourse> {
     }
 
     public void update(Long id, EduCourse course) {
-        if (getById(id) == null) {
+        EduCourse existing = getById(id);
+        if (existing == null) {
             throw new BizException("课程不存在");
         }
         course.setId(id);
+        course.setVersion(existing.getVersion());
         updateById(course);
     }
 

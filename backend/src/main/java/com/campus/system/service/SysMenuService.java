@@ -65,6 +65,11 @@ public class SysMenuService extends ServiceImpl<SysMenuMapper, SysMenu> {
         if (menu.getId().equals(menu.getParentId())) {
             throw new BizException("上级菜单不能是自身");
         }
+        SysMenu existing = getById(menu.getId());
+        if (existing == null) {
+            throw new BizException("菜单不存在");
+        }
+        menu.setVersion(existing.getVersion());
         updateById(menu);
     }
 

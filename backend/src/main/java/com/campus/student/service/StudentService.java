@@ -33,10 +33,12 @@ public class StudentService extends ServiceImpl<StuStudentMapper, StuStudent> {
     }
 
     public void update(Long id, StuStudent student) {
-        if (getById(id) == null) {
+        StuStudent existing = getById(id);
+        if (existing == null) {
             throw new BizException("学生不存在");
         }
         student.setId(id);
+        student.setVersion(existing.getVersion());
         updateById(student);
     }
 }

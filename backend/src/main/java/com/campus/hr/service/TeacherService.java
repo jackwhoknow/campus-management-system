@@ -32,10 +32,12 @@ public class TeacherService extends ServiceImpl<HrTeacherMapper, HrTeacher> {
     }
 
     public void update(Long id, HrTeacher teacher) {
-        if (getById(id) == null) {
+        HrTeacher existing = getById(id);
+        if (existing == null) {
             throw new BizException("教师不存在");
         }
         teacher.setId(id);
+        teacher.setVersion(existing.getVersion());
         updateById(teacher);
     }
 }

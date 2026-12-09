@@ -6,6 +6,7 @@
 
 -- ---------- 系统权限 ----------
 CREATE TABLE IF NOT EXISTS sys_user (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   username VARCHAR(50) NOT NULL,
   password VARCHAR(100) NOT NULL,
@@ -14,21 +15,33 @@ CREATE TABLE IF NOT EXISTS sys_user (
   email VARCHAR(100),
   status TINYINT NOT NULL DEFAULT 1,
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (username)
 );
 
 CREATE TABLE IF NOT EXISTS sys_role (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   code VARCHAR(50) NOT NULL,
   name VARCHAR(50) NOT NULL,
   remark VARCHAR(200),
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (code)
 );
 
 CREATE TABLE IF NOT EXISTS sys_menu (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   parent_id BIGINT NOT NULL DEFAULT 0,
   name VARCHAR(50) NOT NULL,
@@ -39,60 +52,100 @@ CREATE TABLE IF NOT EXISTS sys_menu (
   perms VARCHAR(100),
   sort INT NOT NULL DEFAULT 0,
   visible TINYINT NOT NULL DEFAULT 1,
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id)
 );
 
 CREATE TABLE IF NOT EXISTS sys_user_role (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   user_id BIGINT NOT NULL,
   role_id BIGINT NOT NULL,
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (user_id, role_id)
 );
 
 CREATE TABLE IF NOT EXISTS sys_role_menu (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   role_id BIGINT NOT NULL,
   menu_id BIGINT NOT NULL,
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (role_id, menu_id)
 );
 
 -- ---------- 学生与组织 ----------
 CREATE TABLE IF NOT EXISTS org_dept (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   code VARCHAR(50) NOT NULL,
   name VARCHAR(100) NOT NULL,
   dean VARCHAR(50),
   phone VARCHAR(20),
   sort INT NOT NULL DEFAULT 0,
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (code)
 );
 
 CREATE TABLE IF NOT EXISTS org_major (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   code VARCHAR(50) NOT NULL,
   name VARCHAR(100) NOT NULL,
   dept_id BIGINT NOT NULL,
   duration INT NOT NULL DEFAULT 4,
   degree VARCHAR(20),
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (code)
 );
 
 CREATE TABLE IF NOT EXISTS org_class (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
   major_id BIGINT NOT NULL,
   grade_year INT,
   counselor VARCHAR(50),
   sort INT NOT NULL DEFAULT 0,
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (major_id, name)
 );
 
 CREATE TABLE IF NOT EXISTS stu_student (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   student_no VARCHAR(30) NOT NULL,
   name VARCHAR(50) NOT NULL,
@@ -107,12 +160,18 @@ CREATE TABLE IF NOT EXISTS stu_student (
   status TINYINT NOT NULL DEFAULT 1,
   address VARCHAR(200),
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (student_no)
 );
 
 -- ---------- 教务 ----------
 CREATE TABLE IF NOT EXISTS edu_course (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   code VARCHAR(30) NOT NULL,
   name VARCHAR(100) NOT NULL,
@@ -121,11 +180,18 @@ CREATE TABLE IF NOT EXISTS edu_course (
   course_type VARCHAR(20),
   dept_id BIGINT,
   remark VARCHAR(200),
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (code)
 );
 
 CREATE TABLE IF NOT EXISTS edu_offering (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   course_id BIGINT NOT NULL,
   teacher_id BIGINT,
@@ -135,22 +201,33 @@ CREATE TABLE IF NOT EXISTS edu_offering (
   capacity INT NOT NULL DEFAULT 50,
   status TINYINT NOT NULL DEFAULT 1,
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id)
 );
 
 CREATE TABLE IF NOT EXISTS edu_enrollment (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   student_id BIGINT NOT NULL,
   offering_id BIGINT NOT NULL,
   score DECIMAL(5,1),
   status TINYINT NOT NULL DEFAULT 1,
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (student_id, offering_id)
 );
 
 -- ---------- 人事 ----------
 CREATE TABLE IF NOT EXISTS hr_teacher (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   teacher_no VARCHAR(30) NOT NULL,
   name VARCHAR(50) NOT NULL,
@@ -162,12 +239,19 @@ CREATE TABLE IF NOT EXISTS hr_teacher (
   degree VARCHAR(20),
   hire_date DATE,
   status TINYINT NOT NULL DEFAULT 1,
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (teacher_no)
 );
 
 -- ---------- 宿舍 ----------
 CREATE TABLE IF NOT EXISTS dorm_building (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   code VARCHAR(30) NOT NULL,
   name VARCHAR(50) NOT NULL,
@@ -175,33 +259,53 @@ CREATE TABLE IF NOT EXISTS dorm_building (
   floors INT NOT NULL DEFAULT 1,
   manager VARCHAR(50),
   phone VARCHAR(20),
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (code)
 );
 
 CREATE TABLE IF NOT EXISTS dorm_room (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   building_id BIGINT NOT NULL,
   room_no VARCHAR(30) NOT NULL,
   capacity INT NOT NULL DEFAULT 4,
   status TINYINT NOT NULL DEFAULT 1,
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (building_id, room_no)
 );
 
 CREATE TABLE IF NOT EXISTS dorm_assignment (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   student_id BIGINT NOT NULL,
   room_id BIGINT NOT NULL,
   bed_no VARCHAR(10),
   check_in_date DATE,
   status TINYINT NOT NULL DEFAULT 1,
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (room_id, bed_no)
 );
 
 -- ---------- 财务 ----------
 CREATE TABLE IF NOT EXISTS fin_bill (
+
   id BIGINT NOT NULL AUTO_INCREMENT,
   student_id BIGINT NOT NULL,
   semester VARCHAR(30) NOT NULL,
@@ -211,6 +315,11 @@ CREATE TABLE IF NOT EXISTS fin_bill (
   status TINYINT NOT NULL DEFAULT 1,
   due_date DATE,
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (id)
 );
 

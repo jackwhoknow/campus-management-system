@@ -4,7 +4,26 @@
 > 项目目录：`D:\Data\campus-management-system`
 > 执行前提：代码全部由 **Agent 会话**编写，可增加电脑与并行会话；任务必须能由单个 Agent 独立完成，文件所有权清晰，按波次合入。
 > 说明：本文按**任务难度与工作量**组织，不按固定人头分配。10 人角色矩阵仅作为附录参考。
-> 约束：本轮只交付设计与配置；**用户确认前不写业务实现代码**；改动现有逻辑先给方案。
+> 约束：T1 已收口审计/软删除/version/`/api/v1`；P1–P3 已按默认值锁定；前端 T2-B1 开工。
+
+---
+
+## 0. T1–T5 顶层任务
+
+本文件的主结构是 5 个顶层任务；C1–C10、B1 仅作为 T2/T3 的内部批次标识，不再作为顶层任务。
+
+| 顶层任务 | 范围 | 批次/边界 | 完成门槛 |
+| --- | --- | --- | --- |
+| **T1 总体架构** | 架构文档、代码设计、接口契约、数据库 schema、迁移/回滚 | 契约唯一来源；P1–P3 决策在此收口 | 契约与 schema 评审通过；前后端按同一契约开发 |
+| **T2 前端代码** | 前端基础设施与业务页面 | C1；C2–C9 按页面批次 | 每批构建通过 + T4 + T5 |
+| **T3 后端代码** | 认证、系统、学生、教务、人事、宿舍、财务 | B1；各模块按接口批次 | 每批构建通过 + T4 + T5 |
+| **T4 Code Review** | 独立评审每个 T2/T3 批次 | 逐批评审，不集中到最后 | S1/S2 清零，给出合入结论 |
+| **T5 代码测试** | 每批冒烟 + 前后端联调 | 每批一次，C10 为最终联调 | 构建、接口、页面、权限矩阵通过 |
+
+**执行规则**
+1. 契约与 schema 只能由 T1 修改；T2/T3 需求不足时提变更请求，记录后再由 T1 更新。
+2. T2/T3 按模块分批，每批完成后立即 T4 + T5；不允许最后集中评审/测试。
+3. 每批必须产生一次提交并推送；分支从 `develop` 切 `task/<ID>-<slug>`，完成后合回 `develop`，不合 `main`。
 
 ---
 
@@ -14,19 +33,19 @@
 | --- | --- |
 | 项目迁移 | 已完成，位于 `D:\Data\campus-management-system` |
 | 数据库 | `campus` 库已建，17 张表、58 个菜单/权限点、示例数据已导入 |
-| 后端 | 骨架已完成，clean 构建通过，连接 MySQL 验证通过 |
-| 前端 | 仅工程配置与 `main.ts`/`App.vue`；无路由、请求封装、布局、页面 |
+| 后端 | T1 收口完成：审计字段、13 表逻辑删除、version、`/api/v1`；MySQL 迁移已执行，登录/学生分页/仪表盘真库冒烟通过 |
+| 前端 | T2-B1 完成：axios/token/401、auth store、动态路由、权限指令/组件、布局壳、登录页、仪表盘；type-check/build 与真库联调通过 |
 | 文档 | 架构、代码设计、环境配置、本任务拆分 |
 
 ### 1.1 待用户拍板的决策（G0 阻塞项）
 
 | 编号 | 决策点 | 当前实现 | 影响范围 | 影响任务 |
 | --- | --- | --- | --- | --- |
-| P1 | 成绩是否简化在 `edu_enrollment.score` | 采用简化方案，无独立成绩表 | 若拆独立 `edu_grade`：schema、academic 实体/Mapper/Service、成绩接口、成绩页、文档 | G0-1、G0-2、C5、B1-6 |
-| P2 | 权限粒度是否为“菜单 + 按钮” | 菜单行挂列表权限，按钮行挂增删改权限；前后端双重校验 | 若只保留菜单级：删除按钮权限点、简化注解与前端按钮控制 | G0-1、C1、C3、B1-6 |
-| P3 | 是否保留 H2 demo profile | 已存在 `application-demo.yml`、H2 依赖及 SQL 兼容处理 | 若移除：删配置/依赖/文档；若保留：写入运行说明与验收 | C9 |
+| P1 | 成绩是否简化在 `edu_enrollment.score` | **已锁定：继续使用 `edu_enrollment.score`，不建独立成绩表** | 成绩字段、成绩页按简化模型实现 | G0-1、G0-2、C5、B1-6 |
+| P2 | 权限粒度是否为“菜单 + 按钮” | **已锁定：菜单 + 按钮两级权限** | 前端按钮权限控制按 `perms` 实现；后端 `@RequirePermission` 保留 | G0-1、C1、C3、B1-6 |
+| P3 | 是否保留 H2 demo profile | **已锁定：保留 H2 demo，仅用于冒烟；真实路径走 MySQL** | 文档注明 H2 仅本地冒烟；生产/联调用 MySQL | C9 |
 
-> 三项未确认前，G0 不能关闭，不进入并行开发，也不调整对应实现。
+> P1–P3 已锁定；G0 剩余契约/schema/UI/用例会签。T2-B1 按锁定值开工。
 
 ---
 
@@ -131,13 +150,13 @@
 | C9 脚本与 README | 2 | 1.5 | C1、P3 |
 | B1 后端加固 | 6 | 6.5 | P1、P2 |
 | C10 联调验收 | 4 | 4 | C2–C9、B1 |
-| **合计** | **33** | **46.5** |  |
+| **合计** | **36** | **46.5** |  |
 
 **质量与评审成本（未计入上表）**
 
 | 项 | 人天 | 说明 |
 | --- | --- | --- |
-| CR 逐任务评审 | 3.5 | 约 33 个子任务，按风险抽样全量关键任务 |
+| CR 逐任务评审 | 3.5 | 约 36 个子任务，按风险抽样全量关键任务 |
 | QA 任务级验收 | 6 | 每任务正常/异常/回归子集 |
 | UI 页面走查 | 1.5 | 13 个页面/页签 |
 | 支持与联调修复 | 6.5 | 前后端互调、缺陷修复、契约澄清 |
@@ -396,7 +415,7 @@ C2–C9 + B1 → C10.1 → C10.2 → C10.3 → C10.4
 
 **共享文件协调规则**
 1. 同一波次内，共享文件只允许所有者修改；其他任务需要变更时写变更请求，合并后下一波再改。
-2. 共享文件变更必须先合入该波次的集成分支，其他任务分支 rebase 后再继续。
+2. 共享文件变更必须先合入 `develop`，其他任务分支 rebase 后再继续。
 3. 页面任务只新增自己的 `.vue` 与 `api/*.ts` 文件；不改路由、不改全局样式、不新增依赖。
 4. 后端页面联调问题由模块所有者修后端；前端 Agent 不直接改后端文件。
 5. 数据库 schema、`application.yml`、`package.json` 的变更必须由 BA/FA/DBA 会签。
@@ -407,13 +426,13 @@ C2–C9 + B1 → C10.1 → C10.2 → C10.3 → C10.4
 
 ### 11.1 波次表
 
-| 波次 | 任务 | 机器数 | 同机串行约束 | 波次门禁 |
+| 波次 | 任务 | 机器数 | 同机串行约束 | 集成分支 / 门禁 |
 | --- | --- | --- | --- | --- |
-| **Wave 0 设计冻结** | G0-1、G0-2、G0-3.1、G0-3.2、G0-4、G0-5 | 1–2 | 契约/schema/UI 文档由各自所有者单写；评审集中 | G0 关闭：P1–P3 确认，契约/schema/UI/用例冻结 |
-| **Wave 1 骨架** | C1.1→C1.2→C1.4（同机串行）；C1.3（第二前端机）；B1.1→B1.2/B1.3→B1.4→B1.5→B1.6（后端机串行） | 2–3 | C1 依赖链同机；npm install 每机一次；Maven 构建每机一次；8080 只允许一个后端 | C1 构建通过；后端 B1 回归通过；路由/API/组件冻结 |
-| **Wave 2A 页面一** | C2、C3.1、C3.2、C4.1、C5.1、C5.2、C6、C7.1、C8 | 5–6（含 QA/CR） | 每任务独立 worktree；端口 8080/5173 按机器偏移；数据库按机器隔离 | 合入 `wave/2-pages-a`，全量构建 + 回归子集通过 |
-| **Wave 2B 页面二** | C3.3、C4.2、C5.3、C5.4、C7.2、C9.1、C9.2 | 4–5（含 QA/CR） | C9.1→C9.2 同机；其余独立 | 合入 `wave/2-pages-b`，全量构建 + 回归子集通过 |
-| **Wave 3 联调** | C10.1→C10.2→C10.3→C10.4；缺陷修复分支 | 1 台集成机 + 1–2 台修复机 | C10 同一集成机、同一数据库、同一端口；修复分支独立 | G3：无 S1/S2，验收记录归档 |
+| **Wave 0 设计冻结** | G0-1、G0-2、G0-3.1、G0-3.2、G0-4、G0-5 | 1–2 | 契约/schema/UI 文档由各自所有者单写；评审集中 | 合入 `develop`，打 tag `wave-0`；G0 关闭：P1–P3 确认，契约/schema/UI/用例冻结 |
+| **Wave 1 骨架** | C1.1→C1.2→C1.4（同机串行）；C1.3（第二前端机）；B1.1→B1.2/B1.3→B1.4→B1.5→B1.6（后端机串行） | 2–3 | C1 依赖链同机；npm install 每机一次；Maven 构建每机一次；8080 只允许一个后端 | 合入 `develop`，打 tag `wave-1`；C1 构建通过；后端 B1 回归通过；路由/API/组件冻结 |
+| **Wave 2A 页面一** | C2、C3.1、C3.2、C4.1、C5.1、C5.2、C6、C7.1、C8 | 5–6（含 QA/CR） | 每任务独立 worktree；端口 8080/5173 按机器偏移；数据库按机器隔离 | 合入 `develop`，打 tag `wave-2a`；全量构建 + 回归子集通过 |
+| **Wave 2B 页面二** | C3.3、C4.2、C5.3、C5.4、C7.2、C9.1、C9.2 | 4–5（含 QA/CR） | C9.1→C9.2 同机；其余独立 | 合入 `develop`，打 tag `wave-2b`；全量构建 + 回归子集通过 |
+| **Wave 3 联调** | C10.1→C10.2→C10.3→C10.4；缺陷修复分支 | 1 台集成机 + 1–2 台修复机 | C10 同一集成机、同一数据库、同一端口；修复分支独立 | 合入 `develop`，打 tag `wave-3`；G3 通过后由 `develop` 向 `main` 发发布 PR |
 
 ### 11.2 同机串行与隔离要求
 
@@ -427,96 +446,116 @@ C2–C9 + B1 → C10.1 → C10.2 → C10.3 → C10.4
 
 ---
 
-## 12. Git 策略与仓库初始化建议
+## 12. Git 策略与分支模型
 
-### 12.1 当前只读检查结论
+### 12.1 当前状态
 
-- 本机已安装 Git：`git version 2.47.1.windows.1`。
-- 项目目录 `D:\Data\campus-management-system` **目前不是 Git 仓库**，也**没有 `.gitignore`**。
-- `gh` 未在 PATH 中找到；因此无法确认 GitHub CLI 登录状态。
-- 远端 `https://github.com/jackwhoknow/campus-management-system.git` 的存在性、空库/私有状态、匿名可读性**尚未验证**：本次自动探测被平台安全策略拦截（涉及外部仓库与凭据探测），未使用任何变通方式。
-- 在用户明确认证方式并确认前，**不执行 `git init`、不添加 remote、不 push**。
+- 用户已手动完成首次推送，远端 `main` 已有初始提交。
+- `main` 定位为**发布分支**；`develop` 定位为**集成分支**，并作为 GitHub 默认分支。
+- `.gitignore` 已写入工作区，排除构建产物、依赖、便携工具链、日志与本地配置。
+- 本文只定义分支规则；本地仓库、远端认证与保护设置以用户实际环境为准。
 
-### 12.2 是否需要初始化仓库
+### 12.2 目标分支模型
 
-**建议：需要，且在 Wave 1 之前完成。** 理由：
-1. 多机/多 Agent 并行必须有分支隔离与回滚能力，否则会互相覆盖文件。
-2. 波次合入、CR 门禁、缺陷修复都依赖提交历史。
-3. 当前目录尚未初始化，直接并行风险高。
+| 分支 | 定位 | 规则 |
+| --- | --- | --- |
+| `main` | 发布分支 | 只接受从 `develop` 合入；开启分支保护；禁止直接 push、禁止 force push、禁止删除 |
+| `develop` | 集成分支 / 默认分支 | 接收 `task/*`、`hotfix/*`；每波任务合入后统一构建、回归、打 tag |
+| `task/<ID>-<slug>` | 单任务开发 | 从 `develop` 切出；完成后以 PR squash 合回 `develop` |
+| `hotfix/<id>` | 生产紧急修复 | 从 `main` 切出；修完同时合回 `main` 和 `develop` |
+| `docs/<topic>` | 文档变更 | 从 `develop` 切出；PR 合回 `develop` |
+| `fix/<defect-id>` | 未发布阶段的联调缺陷 | 从 `develop` 切出；合回 `develop`；发布后的缺陷走 `hotfix/*` |
 
-### 12.3 建议初始化步骤（待用户确认后执行）
+- **不再使用长期 `wave/*` 分支**：波次集成统一落在 `develop`，用 tag 标记（`wave-0`、`wave-1`、`wave-2a`、`wave-2b`、`wave-3`）。
+- 任务分支示例：`task/C1.1-http-auth`、`task/C3.1-user-page`、`task/B1.2-delete-guard`。
+- **GitHub 默认分支必须手动改为 `develop`**：GitHub 不会因为创建了 `develop` 自动切换默认分支。
+
+### 12.3 创建 develop 与 GitHub 保护设置（用户手动执行）
 
 ```powershell
-cd D:\Data\campus-management-system
-git init -b main
-# 创建 .gitignore（内容见下）
-git add .
-git commit -m "chore: baseline campus management skeleton"
-# 添加远端（由用户确认 HTTPS PAT 或 SSH）
-git remote add origin https://github.com/jackwhoknow/campus-management-system.git
-# 先不 push，等认证方式确认
+git switch main
+git pull --ff-only
+git switch -c develop
+git push -u origin develop
 ```
 
-**建议的 `.gitignore`**
+> 若远端已存在 `develop`，改用 `git switch develop` 或 `git switch -c develop --track origin/develop`，不要重复创建。
+
+GitHub 侧需要手动设置：
+1. **Settings → General → Default branch → `develop`**。
+2. **保护 `main`**：
+   - Require a pull request before merging；
+   - Require approvals / status checks；
+   - Restrict direct pushes；
+   - Do not allow force pushes；
+   - Do not allow deletions；
+   - 只接受来自 `develop` 的发布 PR。
+
+> 注：GitHub 分支保护本身不能强制 PR 的源分支必须是 `develop`；需在团队规则/评审中执行，或由 CI 增加源分支检查。
+3. **保护 `develop`**：
+   - Require a pull request before merging；
+   - Require status checks（后端构建、前端构建、冒烟）；
+   - Do not allow force pushes；
+   - 允许 `task/*`、`hotfix/*` 通过 PR 合入。
+
+**当前 `.gitignore` 关键项**
 ```gitignore
-# build
 backend/target/
 frontend/dist/
-# dependencies
+frontend/.vite/
 frontend/node_modules/
-# tools & local env
 .tools/
+*.log
+/config/
 **/application-local.yml
 .env
-# logs
-*.log
-# IDE
-.idea/
-.vscode/
-*.iml
+.env.*
 ```
 
-**认证方式（需用户确认）**
-| 方式 | 适用条件 | 说明 |
-| --- | --- | --- |
-| HTTPS + PAT | 未配置 SSH key；最直接 | 使用 GitHub Fine-grained PAT（仅该仓库 Contents 读写）；不要提交 token |
-| SSH key | 已有或愿生成 key | 先 `ssh -T git@github.com` 验证；长期使用更稳 |
-| gh CLI | 本机安装 gh 并 `gh auth login` | 当前 PATH 未发现 gh；需先安装 |
+> 认证由用户本机 Git Credential Manager/SSH 处理；token 不写入 remote URL、仓库文件或日志。
 
-> 三种方式都需要用户明确选择；未确认前不推送。
+### 12.4 分支与合入对应关系
 
-### 12.4 分支规则
-
-| 分支 | 用途 | 来源 / 合入 |
-| --- | --- | --- |
-| `main` | 稳定主干，受保护 | 只接受波次分支合入；禁止直接 push |
-| `wave/0-design` | G0 设计文档 | 从 main 创建；合入 main |
-| `wave/1-foundation` | C1 + B1 | 从 main 创建；合入 main |
-| `wave/2-pages-a` / `wave/2-pages-b` | 页面批次 | 从 main 创建；合入 main |
-| `wave/3-integration` | C10 验收与修复 | 从 main 创建；合入 main |
-| `task/<task-id>-<slug>` | 单个任务 | 从当前 wave 分支创建；squash 合入 wave 分支 |
-| `fix/<defect-id>` | 联调缺陷 | 从 `wave/3-integration` 创建；修复后合回 |
-| `docs/<topic>` | 文档变更 | 从 main 创建；CR 后合入 |
-
-任务分支示例：`task/C1.1-http-auth`、`task/C3.1-user-page`、`task/B1.2-delete-guard`。
+| 变更类型 | 源分支 | 目标分支 | 合并方式 |
+| --- | --- | --- | --- |
+| 单任务（C1–C10、B1 子任务） | `task/<ID>-<slug>`（从 develop） | `develop` | PR + squash；通过任务门禁 |
+| 波次集成 | 各 `task/*` | `develop` | 逐任务合入；波次结束打 tag `wave-N` |
+| 发布 | `develop` | `main` | 发布 PR（G3 通过）；merge commit；禁止 force push |
+| 生产紧急修复 | `hotfix/<id>`（从 main） | `main` 和 `develop` | 先 PR 到 main；再合并/摘取回 develop，两边必须一致 |
+| 未发布联调缺陷 | `fix/<defect-id>`（从 develop） | `develop` | PR + squash |
+| 文档 | `docs/<topic>`（从 develop） | `develop` | PR；CR 通过 |
 
 ### 12.5 合入门禁
 
-每个任务合入 wave 分支前必须全部通过：
+**任务 → `develop`**
 1. **所有权检查**：变更文件在任务卡允许路径内。
 2. **后端构建**：`mvn -B clean package -DskipTests`；B1.5 后追加 `mvn test`。
 3. **前端构建**：`npm ci && npm run build`。
 4. **接口/页面冒烟**：任务相关 API 断言与页面可点；无 console error。
 5. **CR 通过**：独立评审 Agent/人，不评审自己代码。
 6. **QA 验收**：按任务验收标准 + 回归子集。
-7. **共享文件检查**：未修改冻结文件；如需修改，已有所有者批准的变更分支先合入。
-8. **无冲突**：rebase 到当前 wave 分支后重新构建通过。
+7. **共享文件检查**：未修改冻结文件；如需修改，先由所有者合入 `develop`，任务分支 rebase 后再继续。
+8. **无冲突**：rebase 到最新 `develop` 后重新构建通过。
+
+**波次 → `develop`**
+- 本波所有任务已合入；在 `develop` 上执行全量后端构建、前端构建与回归子集；通过后打 tag `wave-N`。
+- 波次门禁失败时冻结下一波，修复后重新打 tag；不 force push。
+
+**发布 `develop` → `main`**
+- G3 通过：无 S1/S2 缺陷、C10 验收记录归档、QA 签字、CR 发布门禁通过。
+- 只能通过 PR 从 `develop` 合入 `main`；`main` 不接受直接提交。
+- 合并后打发布 tag（如 `v0.1.0`）；禁止对 `main` force push。
+
+**hotfix → `main` + `develop`**
+- 从 `main` 切出，修复与测试完成；PR 合入 `main`。
+- 随后必须同步回 `develop`（merge 或 cherry-pick），确保两边代码一致。
+- 全程禁止 force push。
 
 ### 12.6 冲突高发文件处理
 
 | 文件 | 处理方式 |
 | --- | --- |
-| `frontend/src/router/index.ts` | C1.2 一次性注册全部路由并冻结；页面任务不改；新增路由由 FA 在波次前统一加 |
+| `frontend/src/router/index.ts` | C1.2 一次性注册全部路由并冻结；页面任务不改；新增路由由 FA 在波次前统一合入 `develop` |
 | `frontend/src/api/index.ts` | **取消 barrel 文件**，按模块拆成 `api/systemUser.ts` 等；每个任务独占自己的 API 文件 |
 | `frontend/src/styles/index.css` | C1.4 冻结基础样式；页面只用 `<style scoped>` |
 | `frontend/src/components/CrudPage.vue` | C1.3 冻结接口；页面只传配置；需要改组件时由 C1.3 持有者单独提交 |
@@ -526,7 +565,7 @@ frontend/node_modules/
 | `schema.sql` / `data.sql` | BA/DBA 独占；G0 冻结；P1 变更走 B1.6 专用分支 |
 | `common/**`、`config/**`、`security/**` | BA 独占；其他 Agent 只读 |
 
-**合并顺序**：共享文件/契约变更 → 各任务分支（rebase 后）→ wave 分支 → main。每波结束统一构建、回归、打 tag（`wave-1`、`wave-2a`…）。
+**合并顺序**：共享文件/契约变更 → 各任务分支（rebase `develop`）→ `develop` → 打波次 tag；G3 后 `develop` → `main` 发布 PR；hotfix 先 `main` 再回 `develop`。每波结束统一构建、回归、打 tag（`wave-1`、`wave-2a`…）。
 
 ---
 

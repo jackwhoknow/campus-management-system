@@ -1,7 +1,7 @@
 package com.campus.academic.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.campus.common.LogicEntity;
+
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -9,10 +9,8 @@ import java.math.BigDecimal;
 
 @Data
 @TableName("edu_course")
-public class EduCourse {
+public class EduCourse extends LogicEntity {
 
-    @TableId(type = IdType.AUTO)
-    private Long id;
     private String code;
     private String name;
     private BigDecimal credit;

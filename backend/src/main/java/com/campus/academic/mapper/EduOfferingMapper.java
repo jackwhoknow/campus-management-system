@@ -24,6 +24,7 @@ public interface EduOfferingMapper extends BaseMapper<EduOffering> {
             LEFT JOIN edu_course c ON c.id = o.course_id
             LEFT JOIN hr_teacher t ON t.id = o.teacher_id
             <where>
+              AND o.deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (c.name LIKE CONCAT('%', #{keyword}, '%') OR c.code LIKE CONCAT('%', #{keyword}, '%'))
               </if>
@@ -45,7 +46,7 @@ public interface EduOfferingMapper extends BaseMapper<EduOffering> {
             FROM edu_offering o
             LEFT JOIN edu_course c ON c.id = o.course_id
             LEFT JOIN hr_teacher t ON t.id = o.teacher_id
-            WHERE o.status = 1
+            WHERE o.status = 1 AND o.deleted = 0
               <if test="semester != null and semester != ''">AND o.semester = #{semester}</if>
               <if test="keyword != null and keyword != ''">
                 AND (c.name LIKE CONCAT('%', #{keyword}, '%') OR c.code LIKE CONCAT('%', #{keyword}, '%'))

@@ -41,10 +41,12 @@ public class OfferingService extends ServiceImpl<EduOfferingMapper, EduOffering>
     }
 
     public void update(Long id, EduOffering offering) {
-        if (getById(id) == null) {
+        EduOffering existing = getById(id);
+        if (existing == null) {
             throw new BizException("开课记录不存在");
         }
         offering.setId(id);
+        offering.setVersion(existing.getVersion());
         updateById(offering);
     }
 

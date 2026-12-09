@@ -1,7 +1,7 @@
 package com.campus.student.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.campus.common.LogicEntity;
+
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -10,10 +10,8 @@ import java.time.LocalDateTime;
 
 @Data
 @TableName("stu_student")
-public class StuStudent {
+public class StuStudent extends LogicEntity {
 
-    @TableId(type = IdType.AUTO)
-    private Long id;
     private String studentNo;
     private String name;
     private String gender;
@@ -26,5 +24,4 @@ public class StuStudent {
     private Integer enrollYear;
     private Integer status;
     private String address;
-    private LocalDateTime createTime;
 }

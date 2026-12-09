@@ -13,7 +13,8 @@ public interface DashboardMapper {
     @Select("""
             SELECT d.name AS name, COUNT(s.id) AS cnt
             FROM org_dept d
-            LEFT JOIN stu_student s ON s.dept_id = d.id AND s.status = 1
+            LEFT JOIN stu_student s ON s.dept_id = d.id AND s.status = 1 AND s.deleted = 0
+            WHERE d.deleted = 0
             GROUP BY d.id, d.name
             ORDER BY d.id
             """)
@@ -27,12 +28,13 @@ public interface DashboardMapper {
                    END AS name,
                    COUNT(*) AS cnt
             FROM fin_bill
+            WHERE deleted = 0
             GROUP BY status
             ORDER BY status
             """)
     List<NameValue> billStatusCount();
 
-    @Select("SELECT COALESCE(SUM(amount - paid_amount), 0) FROM fin_bill WHERE status <> 3")
+    @Select("SELECT COALESCE(SUM(amount - paid_amount), 0) FROM fin_bill WHERE status <> 3 AND deleted = 0")
     BigDecimal unpaidAmount();
 
     @Select("SELECT COUNT(*) FROM dorm_assignment WHERE status = 1")

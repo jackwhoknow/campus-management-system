@@ -52,10 +52,12 @@ public class DormAssignmentService extends ServiceImpl<DormAssignmentMapper, Dor
     }
 
     public void update(Long id, DormAssignment assignment) {
-        if (getById(id) == null) {
+        DormAssignment existing = getById(id);
+        if (existing == null) {
             throw new BizException("住宿记录不存在");
         }
         assignment.setId(id);
+        assignment.setVersion(existing.getVersion());
         updateById(assignment);
     }
 }

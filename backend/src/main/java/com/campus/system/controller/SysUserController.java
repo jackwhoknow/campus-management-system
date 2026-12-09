@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/system/users")
+@RequestMapping("/api/v1/system/users")
 public class SysUserController {
 
     private final SysUserService userService;

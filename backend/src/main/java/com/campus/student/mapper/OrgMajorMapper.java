@@ -20,6 +20,7 @@ public interface OrgMajorMapper extends BaseMapper<OrgMajor> {
             FROM org_major m
             LEFT JOIN org_dept d ON d.id = m.dept_id
             <where>
+              AND m.deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (m.name LIKE CONCAT('%', #{keyword}, '%') OR m.code LIKE CONCAT('%', #{keyword}, '%'))
               </if>
@@ -38,6 +39,7 @@ public interface OrgMajorMapper extends BaseMapper<OrgMajor> {
             FROM org_major m
             LEFT JOIN org_dept d ON d.id = m.dept_id
             <where>
+              AND m.deleted = 0
               <if test="deptId != null">AND m.dept_id = #{deptId}</if>
             </where>
             ORDER BY m.id

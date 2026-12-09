@@ -23,6 +23,7 @@ public interface StuStudentMapper extends BaseMapper<StuStudent> {
             LEFT JOIN org_major m ON m.id = s.major_id
             LEFT JOIN org_class c ON c.id = s.class_id
             <where>
+              AND s.deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (s.student_no LIKE CONCAT('%', #{keyword}, '%') OR s.name LIKE CONCAT('%', #{keyword}, '%'))
               </if>
@@ -41,6 +42,7 @@ public interface StuStudentMapper extends BaseMapper<StuStudent> {
             <script>
             SELECT id, student_no, name FROM stu_student
             <where>
+              AND deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (student_no LIKE CONCAT('%', #{keyword}, '%') OR name LIKE CONCAT('%', #{keyword}, '%'))
               </if>

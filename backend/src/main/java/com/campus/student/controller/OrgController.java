@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/org")
+@RequestMapping("/api/v1/org")
 public class OrgController {
 
     private final OrgDeptService deptService;

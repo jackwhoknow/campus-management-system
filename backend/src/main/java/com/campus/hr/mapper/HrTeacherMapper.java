@@ -20,6 +20,7 @@ public interface HrTeacherMapper extends BaseMapper<HrTeacher> {
             FROM hr_teacher t
             LEFT JOIN org_dept d ON d.id = t.dept_id
             <where>
+              AND t.deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (t.teacher_no LIKE CONCAT('%', #{keyword}, '%') OR t.name LIKE CONCAT('%', #{keyword}, '%'))
               </if>
@@ -37,6 +38,7 @@ public interface HrTeacherMapper extends BaseMapper<HrTeacher> {
             SELECT t.id, t.teacher_no, t.name, t.dept_id, d.name AS dept_name
             FROM hr_teacher t LEFT JOIN org_dept d ON d.id = t.dept_id
             <where>
+              AND t.deleted = 0
               <if test="keyword != null and keyword != ''">
                 AND (t.teacher_no LIKE CONCAT('%', #{keyword}, '%') OR t.name LIKE CONCAT('%', #{keyword}, '%'))
               </if>

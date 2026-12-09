@@ -26,11 +26,13 @@ public class BillService extends ServiceImpl<FinBillMapper, FinBill> {
     }
 
     public void update(Long id, FinBill bill) {
-        if (getById(id) == null) {
+        FinBill existing = getById(id);
+        if (existing == null) {
             throw new BizException("账单不存在");
         }
         normalize(bill);
         bill.setId(id);
+        bill.setVersion(existing.getVersion());
         updateById(bill);
     }
 

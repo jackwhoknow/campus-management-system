@@ -44,10 +44,12 @@ public class DormRoomService extends ServiceImpl<DormRoomMapper, DormRoom> {
     }
 
     public void update(Long id, DormRoom room) {
-        if (getById(id) == null) {
+        DormRoom existing = getById(id);
+        if (existing == null) {
             throw new BizException("房间不存在");
         }
         room.setId(id);
+        room.setVersion(existing.getVersion());
         updateById(room);
     }
 

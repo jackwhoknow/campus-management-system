@@ -61,6 +61,11 @@ public class SysRoleService extends ServiceImpl<SysRoleMapper, SysRole> {
 
     @Transactional
     public void update(SysRole role) {
+        SysRole existing = getById(role.getId());
+        if (existing == null) {
+            throw new BizException("角色不存在");
+        }
+        role.setVersion(existing.getVersion());
         updateById(role);
         if (role.getMenuIds() != null) {
             roleMenuMapper.delete(new LambdaQueryWrapper<SysRoleMenu>().eq(SysRoleMenu::getRoleId, role.getId()));

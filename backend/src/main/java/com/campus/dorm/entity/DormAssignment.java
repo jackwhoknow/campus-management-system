@@ -1,7 +1,7 @@
 package com.campus.dorm.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.campus.common.BaseEntity;
+
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -9,10 +9,8 @@ import java.time.LocalDate;
 
 @Data
 @TableName("dorm_assignment")
-public class DormAssignment {
+public class DormAssignment extends BaseEntity {
 
-    @TableId(type = IdType.AUTO)
-    private Long id;
     private Long studentId;
     private Long roomId;
     private String bedNo;
