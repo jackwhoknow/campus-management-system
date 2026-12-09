@@ -56,7 +56,9 @@ public class DormBuildingService extends ServiceImpl<DormBuildingMapper, DormBui
         checkCode(building.getCode(), id);
         building.setId(id);
         building.setVersion(existing.getVersion());
-        updateById(building);
+        if (!updateById(building)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
     private void validate(DormBuilding building) {

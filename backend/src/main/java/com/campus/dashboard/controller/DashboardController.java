@@ -2,6 +2,7 @@ package com.campus.dashboard.controller;
 
 import com.campus.common.R;
 import com.campus.dashboard.service.DashboardService;
+import com.campus.security.RequirePermission;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,6 +20,7 @@ public class DashboardController {
     }
 
     @GetMapping("/stats")
+    @RequirePermission("dashboard:view")
     public R<Map<String, Object>> stats() {
         return R.ok(dashboardService.stats());
     }

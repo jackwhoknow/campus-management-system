@@ -26,6 +26,7 @@ public class SysMenuController {
     }
 
     @GetMapping
+    @RequirePermission("system:user:view")
     public R<List<SysMenu>> tree() {
         return R.ok(menuService.listTree());
     }

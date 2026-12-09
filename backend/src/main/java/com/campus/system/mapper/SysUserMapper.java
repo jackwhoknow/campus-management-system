@@ -9,6 +9,7 @@ import com.campus.system.vo.UserVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -44,4 +45,7 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
             </script>
             """)
     List<UserRoleRef> selectUserRoles(@Param("userIds") List<Long> userIds);
+
+    @Update("UPDATE sys_user SET token_version = token_version + 1 WHERE id = #{id} AND deleted = 0")
+    int incrementTokenVersion(@Param("id") Long id);
 }

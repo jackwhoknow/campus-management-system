@@ -60,7 +60,9 @@ public class CourseService extends ServiceImpl<EduCourseMapper, EduCourse> {
         }
         course.setId(id);
         course.setVersion(existing.getVersion());
-        updateById(course);
+        if (!updateById(course)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
     private void validate(EduCourse course) {

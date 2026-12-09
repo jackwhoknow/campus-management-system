@@ -10,6 +10,7 @@ import com.campus.finance.mapper.FinBillMapper;
 import com.campus.finance.vo.BillVO;
 import com.campus.student.mapper.StuStudentMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
@@ -43,9 +44,12 @@ public class BillService extends ServiceImpl<FinBillMapper, FinBill> {
         validate(bill);
         bill.setId(id);
         bill.setVersion(existing.getVersion());
-        updateById(bill);
+        if (!updateById(bill)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
+    @Transactional
     public void pay(Long id, BigDecimal payAmount) {
         if (payAmount == null || payAmount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new BizException("缴费金额必须大于 0");
@@ -63,10 +67,18 @@ public class BillService extends ServiceImpl<FinBillMapper, FinBill> {
         if (payAmount.compareTo(remaining) > 0) {
             throw new BizException("缴费金额超过应缴余额");
         }
-        paid = paid.add(payAmount);
-        bill.setPaidAmount(paid);
-        bill.setStatus(resolveStatus(amount, paid));
-        updateById(bill);
+        if (baseMapper.payAtomic(id, payAmount) == 0) {
+            FinBill latest = getById(id);
+            if (latest == null) {
+                throw new BizException("账单不存在");
+            }
+            BigDecimal latestAmount = latest.getAmount() == null ? BigDecimal.ZERO : latest.getAmount();
+            BigDecimal latestPaid = latest.getPaidAmount() == null ? BigDecimal.ZERO : latest.getPaidAmount();
+            if (latestPaid.compareTo(latestAmount) >= 0) {
+                throw new BizException("该账单已结清");
+            }
+            throw new BizException(409, "账单已发生变化，请刷新后重试");
+        }
     }
 
     private void validate(FinBill bill) {

@@ -9,6 +9,7 @@ import java.util.List;
 public class LoginVO {
 
     private String token;
+    private String refreshToken;
     private UserInfo user;
     private List<String> roles;
     private List<String> perms;

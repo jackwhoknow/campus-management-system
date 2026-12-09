@@ -19,6 +19,7 @@ public class SysUser extends LogicEntity {
     private String phone;
     private String email;
     private Integer status;
+    private Integer tokenVersion;
 
     @TableField(exist = false)
     private List<Long> roleIds;

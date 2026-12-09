@@ -1,6 +1,8 @@
 package com.campus.security;
 
 import com.campus.common.R;
+import com.campus.system.entity.SysUser;
+import com.campus.system.mapper.SysUserMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,10 +21,12 @@ import java.util.stream.Collectors;
 public class AuthInterceptor implements HandlerInterceptor {
 
     private final JwtUtil jwtUtil;
+    private final SysUserMapper userMapper;
     private final ObjectMapper objectMapper;
 
-    public AuthInterceptor(JwtUtil jwtUtil, ObjectMapper objectMapper) {
+    public AuthInterceptor(JwtUtil jwtUtil, SysUserMapper userMapper, ObjectMapper objectMapper) {
         this.jwtUtil = jwtUtil;
+        this.userMapper = userMapper;
         this.objectMapper = objectMapper;
     }
 
@@ -44,9 +48,21 @@ public class AuthInterceptor implements HandlerInterceptor {
 
         CurrentUser user;
         try {
-            Claims claims = jwtUtil.parse(header.substring(7));
+            Claims claims = jwtUtil.parseAccess(header.substring(7));
+            Long userId = Long.valueOf(claims.getSubject());
+            SysUser dbUser = userMapper.selectById(userId);
+            if (dbUser == null || dbUser.getStatus() == null || dbUser.getStatus() != 1) {
+                write(response, 401, "账号不存在或已停用，请重新登录");
+                return false;
+            }
+            int currentVersion = dbUser.getTokenVersion() == null ? 0 : dbUser.getTokenVersion();
+            Number claimVersion = claims.get("tv", Number.class);
+            if (claimVersion == null || claimVersion.intValue() != currentVersion) {
+                write(response, 401, "登录已失效，请重新登录");
+                return false;
+            }
             user = new CurrentUser();
-            user.setId(Long.valueOf(claims.getSubject()));
+            user.setId(userId);
             user.setUsername(claims.get("username", String.class));
             user.setRealName(claims.get("realName", String.class));
             user.setRoles(split(claims.get("roles", String.class)));

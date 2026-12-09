@@ -29,6 +29,7 @@ public class BillController {
     }
 
     @GetMapping
+    @RequirePermission("finance:view")
     public R<PageResult<BillVO>> page(@RequestParam(defaultValue = "1") long page,
                                       @RequestParam(defaultValue = "10") long size,
                                       @RequestParam(required = false) String keyword,

@@ -33,7 +33,8 @@ export interface UserInfo {
 }
 
 export interface LoginResult {
-  token: string
+  token?: string
+  refreshToken?: string
   user: UserInfo
   roles: string[]
   perms: string[]

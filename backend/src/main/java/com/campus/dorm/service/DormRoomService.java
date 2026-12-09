@@ -65,7 +65,9 @@ public class DormRoomService extends ServiceImpl<DormRoomMapper, DormRoom> {
         }
         room.setId(id);
         room.setVersion(existing.getVersion());
-        updateById(room);
+        if (!updateById(room)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
     private void validate(DormRoom room) {

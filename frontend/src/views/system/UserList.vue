@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { Plus, Refresh, Search } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
@@ -21,6 +21,15 @@ const submitting = ref(false)
 const list = ref<SysUser[]>([])
 const total = ref(0)
 const roles = ref<SysRole[]>([])
+
+const assignableRoles = computed(() =>
+  auth.isSuperAdmin ? roles.value : roles.value.filter((role) => role.code !== 'SUPER_ADMIN')
+)
+
+function canManageRow(row: SysUser): boolean {
+  if (auth.isSuperAdmin) return true
+  return row.id !== 1 && !(row.roleIds || []).includes(1)
+}
 
 const query = reactive({
   page: 1,
@@ -205,7 +214,7 @@ onMounted(async () => {
               :model-value="row.status"
               :active-value="1"
               :inactive-value="0"
-              :disabled="!auth.hasPerm('system:user:edit')"
+              :disabled="!auth.hasPerm('system:user:edit') || !canManageRow(row as SysUser)"
               @change="onStatusChange(row as SysUser, $event)"
             />
           </template>
@@ -213,13 +222,31 @@ onMounted(async () => {
         <el-table-column prop="createTime" label="创建时间" width="170" />
         <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
-            <el-button v-perm="'system:user:edit'" link type="primary" @click="openEdit(row as SysUser)">
+            <el-button
+              v-if="canManageRow(row as SysUser)"
+              v-perm="'system:user:edit'"
+              link
+              type="primary"
+              @click="openEdit(row as SysUser)"
+            >
               编辑
             </el-button>
-            <el-button v-perm="'system:user:edit'" link type="primary" @click="handleResetPassword(row as SysUser)">
+            <el-button
+              v-if="canManageRow(row as SysUser)"
+              v-perm="'system:user:edit'"
+              link
+              type="primary"
+              @click="handleResetPassword(row as SysUser)"
+            >
               重置密码
             </el-button>
-            <el-button v-perm="'system:user:delete'" link type="danger" @click="handleDelete(row as SysUser)">
+            <el-button
+              v-if="canManageRow(row as SysUser)"
+              v-perm="'system:user:delete'"
+              link
+              type="danger"
+              @click="handleDelete(row as SysUser)"
+            >
               删除
             </el-button>
           </template>
@@ -263,7 +290,7 @@ onMounted(async () => {
         </el-form-item>
         <el-form-item label="角色">
           <el-select v-model="form.roleIds" multiple placeholder="选择角色" class="full-width">
-            <el-option v-for="role in roles" :key="role.id" :label="role.name" :value="role.id" />
+            <el-option v-for="role in assignableRoles" :key="role.id" :label="role.name" :value="role.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态">

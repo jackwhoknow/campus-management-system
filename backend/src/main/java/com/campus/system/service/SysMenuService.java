@@ -70,7 +70,9 @@ public class SysMenuService extends ServiceImpl<SysMenuMapper, SysMenu> {
             throw new BizException("菜单不存在");
         }
         menu.setVersion(existing.getVersion());
-        updateById(menu);
+        if (!updateById(menu)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
     public void delete(Long id) {

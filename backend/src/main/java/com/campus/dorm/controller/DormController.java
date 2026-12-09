@@ -39,6 +39,7 @@ public class DormController {
     }
 
     @GetMapping("/buildings")
+    @RequirePermission("dorm:view")
     public R<PageResult<DormBuilding>> buildingPage(@RequestParam(defaultValue = "1") long page,
                                                     @RequestParam(defaultValue = "10") long size,
                                                     @RequestParam(required = false) String keyword) {
@@ -46,6 +47,7 @@ public class DormController {
     }
 
     @GetMapping("/buildings/all")
+    @RequirePermission("dorm:view")
     public R<List<DormBuilding>> buildingAll() {
         return R.ok(buildingService.listAll());
     }
@@ -72,6 +74,7 @@ public class DormController {
     }
 
     @GetMapping("/rooms")
+    @RequirePermission("dorm:view")
     public R<PageResult<RoomVO>> roomPage(@RequestParam(defaultValue = "1") long page,
                                           @RequestParam(defaultValue = "10") long size,
                                           @RequestParam(required = false) String keyword,
@@ -107,6 +110,7 @@ public class DormController {
     }
 
     @GetMapping("/assignments")
+    @RequirePermission("dorm:view")
     public R<PageResult<AssignmentVO>> assignmentPage(@RequestParam(defaultValue = "1") long page,
                                                       @RequestParam(defaultValue = "10") long size,
                                                       @RequestParam(required = false) String keyword,

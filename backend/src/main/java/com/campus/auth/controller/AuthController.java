@@ -1,6 +1,7 @@
 package com.campus.auth.controller;
 
 import com.campus.auth.dto.LoginRequest;
+import com.campus.auth.dto.RefreshRequest;
 import com.campus.auth.service.AuthService;
 import com.campus.auth.vo.LoginVO;
 import com.campus.common.R;
@@ -27,6 +28,11 @@ public class AuthController {
         return R.ok(authService.login(request.getUsername(), request.getPassword()));
     }
 
+    @PostMapping("/refresh")
+    public R<LoginVO> refresh(@RequestBody @Valid RefreshRequest request) {
+        return R.ok(authService.refresh(request.getRefreshToken()));
+    }
+
     @GetMapping("/me")
     public R<LoginVO> me() {
         return R.ok(authService.me(AuthContext.userId()));
@@ -34,7 +40,7 @@ public class AuthController {
 
     @PostMapping("/logout")
     public R<Void> logout() {
-        // 无状态 JWT：前端清除 token 即可，此处保留接口便于后续接入黑名单/审计
+        authService.logout(AuthContext.userId());
         return R.ok();
     }
 }

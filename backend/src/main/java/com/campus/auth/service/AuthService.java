@@ -10,6 +10,7 @@ import com.campus.system.mapper.SysMenuMapper;
 import com.campus.system.mapper.SysRoleMapper;
 import com.campus.system.mapper.SysUserMapper;
 import com.campus.system.service.SysMenuService;
+import io.jsonwebtoken.Claims;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -42,9 +43,46 @@ public class AuthService {
             throw new BizException(403, "账号已停用，请联系管理员");
         }
         LoginVO vo = build(user);
-        vo.setToken(jwtUtil.createToken(user.getId(), user.getUsername(), user.getRealName(),
-                vo.getRoles(), vo.getPerms()));
+        int tokenVersion = tokenVersion(user);
+        vo.setToken(jwtUtil.createAccessToken(user.getId(), user.getUsername(), user.getRealName(),
+                vo.getRoles(), vo.getPerms(), tokenVersion));
+        vo.setRefreshToken(jwtUtil.createRefreshToken(user.getId(), tokenVersion));
         return vo;
+    }
+
+    public LoginVO refresh(String refreshToken) {
+        Claims claims;
+        try {
+            claims = jwtUtil.parseRefresh(refreshToken);
+        } catch (RuntimeException e) {
+            throw new BizException(401, "登录已失效，请重新登录");
+        }
+        Long userId = Long.valueOf(claims.getSubject());
+        SysUser user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(401, "用户不存在，请重新登录");
+        }
+        if (user.getStatus() == null || user.getStatus() != 1) {
+            throw new BizException(403, "账号已停用，请联系管理员");
+        }
+        Number claimVersion = claims.get("tv", Number.class);
+        if (claimVersion == null || claimVersion.intValue() != tokenVersion(user)) {
+            throw new BizException(401, "登录已失效，请重新登录");
+        }
+        LoginVO vo = build(user);
+        int currentVersion = tokenVersion(user);
+        vo.setToken(jwtUtil.createAccessToken(user.getId(), user.getUsername(), user.getRealName(),
+                vo.getRoles(), vo.getPerms(), currentVersion));
+        vo.setRefreshToken(jwtUtil.createRefreshToken(user.getId(), currentVersion));
+        return vo;
+    }
+
+    public void logout(Long userId) {
+        userMapper.incrementTokenVersion(userId);
+    }
+
+    private int tokenVersion(SysUser user) {
+        return user.getTokenVersion() == null ? 0 : user.getTokenVersion();
     }
 
     public LoginVO me(Long userId) {

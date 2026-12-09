@@ -27,6 +27,7 @@ public class SysUserController {
     }
 
     @GetMapping
+    @RequirePermission("system:user:view")
     public R<PageResult<UserVO>> page(@RequestParam(defaultValue = "1") long page,
                                       @RequestParam(defaultValue = "10") long size,
                                       @RequestParam(required = false) String keyword) {

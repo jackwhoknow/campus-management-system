@@ -28,6 +28,7 @@ public class SysRoleController {
     }
 
     @GetMapping
+    @RequirePermission("system:user:view")
     public R<PageResult<SysRole>> page(@RequestParam(defaultValue = "1") long page,
                                        @RequestParam(defaultValue = "10") long size,
                                        @RequestParam(required = false) String keyword) {
@@ -35,11 +36,13 @@ public class SysRoleController {
     }
 
     @GetMapping("/all")
+    @RequirePermission("system:user:view")
     public R<List<SysRole>> all() {
         return R.ok(roleService.listAll());
     }
 
     @GetMapping("/{id}")
+    @RequirePermission("system:user:view")
     public R<SysRole> detail(@PathVariable Long id) {
         return R.ok(roleService.detail(id));
     }

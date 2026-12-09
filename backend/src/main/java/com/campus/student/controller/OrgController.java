@@ -1,5 +1,6 @@
 package com.campus.student.controller;
 
+import com.campus.common.BizException;
 import com.campus.common.PageResult;
 import com.campus.common.R;
 import com.campus.security.RequirePermission;
@@ -59,8 +60,15 @@ public class OrgController {
     @PutMapping("/depts/{id}")
     @RequirePermission("student:org:edit")
     public R<Void> deptUpdate(@PathVariable Long id, @RequestBody OrgDept dept) {
+        OrgDept existing = deptService.getById(id);
+        if (existing == null) {
+            throw new BizException("院系不存在");
+        }
         dept.setId(id);
-        deptService.updateById(dept);
+        dept.setVersion(existing.getVersion());
+        if (!deptService.updateById(dept)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
         return R.ok();
     }
 
@@ -94,8 +102,15 @@ public class OrgController {
     @PutMapping("/majors/{id}")
     @RequirePermission("student:org:edit")
     public R<Void> majorUpdate(@PathVariable Long id, @RequestBody OrgMajor major) {
+        OrgMajor existing = majorService.getById(id);
+        if (existing == null) {
+            throw new BizException("专业不存在");
+        }
         major.setId(id);
-        majorService.updateById(major);
+        major.setVersion(existing.getVersion());
+        if (!majorService.updateById(major)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
         return R.ok();
     }
 
@@ -129,8 +144,15 @@ public class OrgController {
     @PutMapping("/classes/{id}")
     @RequirePermission("student:org:edit")
     public R<Void> classUpdate(@PathVariable Long id, @RequestBody OrgClass clazz) {
+        OrgClass existing = classService.getById(id);
+        if (existing == null) {
+            throw new BizException("班级不存在");
+        }
         clazz.setId(id);
-        classService.updateById(clazz);
+        clazz.setVersion(existing.getVersion());
+        if (!classService.updateById(clazz)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
         return R.ok();
     }
 

@@ -60,4 +60,7 @@ public interface EduOfferingMapper extends BaseMapper<EduOffering> {
             """)
     List<OfferingVO> selectOptions(@Param("keyword") String keyword,
                                    @Param("semester") String semester);
+
+    @Select("SELECT * FROM edu_offering WHERE id = #{id} AND deleted = 0 FOR UPDATE")
+    EduOffering selectByIdForUpdate(@Param("id") Long id);
 }

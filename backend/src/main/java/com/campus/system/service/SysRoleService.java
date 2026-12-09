@@ -66,7 +66,9 @@ public class SysRoleService extends ServiceImpl<SysRoleMapper, SysRole> {
             throw new BizException("角色不存在");
         }
         role.setVersion(existing.getVersion());
-        updateById(role);
+        if (!updateById(role)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
         if (role.getMenuIds() != null) {
             roleMenuMapper.delete(new LambdaQueryWrapper<SysRoleMenu>().eq(SysRoleMenu::getRoleId, role.getId()));
             assignMenus(role.getId(), role.getMenuIds());

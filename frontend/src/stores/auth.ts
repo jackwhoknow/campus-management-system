@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { fetchMe, login as loginApi, logout as logoutApi } from '@/api/auth'
-import { clearToken, getToken, setToken } from '@/api/http'
+import { clearToken, getRefreshToken, getToken, setRefreshToken, setToken } from '@/api/http'
 import type { LoginResult, MenuItem, UserInfo } from '@/api/types'
 
 const USER_KEY = 'campus_user'
@@ -23,18 +23,23 @@ export const useAuthStore = defineStore('auth', () => {
   const menus = ref<MenuItem[]>([])
   const loaded = ref(false)
 
-  const isLoggedIn = computed(() => Boolean(token.value))
+  const isLoggedIn = computed(() => Boolean(token.value || getRefreshToken()))
   const displayName = computed(() => user.value?.realName || user.value?.username || '用户')
   const isSuperAdmin = computed(() => roles.value.includes('SUPER_ADMIN'))
 
   function applyLoginResult(result: LoginResult): void {
-    token.value = result.token
+    if (result.token) {
+      token.value = result.token
+      setToken(result.token)
+    }
+    if (result.refreshToken) {
+      setRefreshToken(result.refreshToken)
+    }
     user.value = result.user
     roles.value = result.roles || []
     perms.value = result.perms || []
     menus.value = result.menus || []
     loaded.value = true
-    setToken(result.token)
     localStorage.setItem(USER_KEY, JSON.stringify(result.user))
   }
 

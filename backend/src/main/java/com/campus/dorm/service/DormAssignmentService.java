@@ -12,8 +12,10 @@ import com.campus.dorm.entity.DormRoom;
 import com.campus.dorm.mapper.DormAssignmentMapper;
 import com.campus.dorm.mapper.DormRoomMapper;
 import com.campus.dorm.vo.AssignmentVO;
+import com.campus.student.entity.StuStudent;
 import com.campus.student.mapper.StuStudentMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
@@ -34,6 +36,7 @@ public class DormAssignmentService extends ServiceImpl<DormAssignmentMapper, Dor
         return PageResult.of(result);
     }
 
+    @Transactional
     public void create(DormAssignment assignment) {
         DormRoom room = validateTarget(assignment);
         checkStudent(assignment.getStudentId());
@@ -50,6 +53,7 @@ public class DormAssignmentService extends ServiceImpl<DormAssignmentMapper, Dor
         save(assignment);
     }
 
+    @Transactional
     public void update(Long id, DormAssignment assignment) {
         DormAssignment existing = getById(id);
         if (existing == null) {
@@ -68,9 +72,12 @@ public class DormAssignmentService extends ServiceImpl<DormAssignmentMapper, Dor
         if (assignment.getBedNo() == null) {
             wrapper.set(DormAssignment::getBedNo, null);
         }
-        update(assignment, wrapper);
+        if (!update(assignment, wrapper)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
+    @Transactional
     public void checkout(Long id) {
         DormAssignment existing = getById(id);
         if (existing == null) {
@@ -81,16 +88,18 @@ public class DormAssignmentService extends ServiceImpl<DormAssignmentMapper, Dor
         }
         existing.setStatus(0);
         // 释放床位，避免唯一键阻塞后续入住
-        update(existing, new LambdaUpdateWrapper<DormAssignment>()
+        if (!update(existing, new LambdaUpdateWrapper<DormAssignment>()
                 .eq(DormAssignment::getId, id)
-                .set(DormAssignment::getBedNo, null));
+                .set(DormAssignment::getBedNo, null))) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
     private DormRoom validateTarget(DormAssignment assignment) {
         if (assignment.getRoomId() == null) {
             throw new BizException("请选择房间");
         }
-        DormRoom room = roomMapper.selectById(assignment.getRoomId());
+        DormRoom room = roomMapper.selectByIdForUpdate(assignment.getRoomId());
         if (room == null) {
             throw new BizException("房间不存在");
         }
@@ -104,8 +113,12 @@ public class DormAssignmentService extends ServiceImpl<DormAssignmentMapper, Dor
         if (studentId == null) {
             throw new BizException("请选择学生");
         }
-        if (studentMapper.selectById(studentId) == null) {
+        StuStudent student = studentMapper.selectByIdForUpdate(studentId);
+        if (student == null) {
             throw new BizException("学生不存在");
+        }
+        if (student.getStatus() == null || student.getStatus() != 1) {
+            throw new BizException("学生不在读，无法分配住宿");
         }
     }
 

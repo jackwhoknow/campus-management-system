@@ -13,7 +13,10 @@ import com.campus.academic.mapper.EduOfferingMapper;
 import com.campus.academic.vo.EnrollmentVO;
 import com.campus.common.BizException;
 import com.campus.common.PageResult;
+import com.campus.student.entity.StuStudent;
+import com.campus.student.mapper.StuStudentMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -23,9 +26,11 @@ import java.util.List;
 public class EnrollmentService extends ServiceImpl<EduEnrollmentMapper, EduEnrollment> {
 
     private final EduOfferingMapper offeringMapper;
+    private final StuStudentMapper studentMapper;
 
-    public EnrollmentService(EduOfferingMapper offeringMapper) {
+    public EnrollmentService(EduOfferingMapper offeringMapper, StuStudentMapper studentMapper) {
         this.offeringMapper = offeringMapper;
+        this.studentMapper = studentMapper;
     }
 
     public PageResult<EnrollmentVO> page(long page, long size, String keyword,
@@ -35,8 +40,13 @@ public class EnrollmentService extends ServiceImpl<EduEnrollmentMapper, EduEnrol
         return PageResult.of(result);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void enroll(EnrollmentRequest request) {
-        EduOffering offering = offeringMapper.selectById(request.getOfferingId());
+        StuStudent student = studentMapper.selectById(request.getStudentId());
+        if (student == null || student.getStatus() == null || student.getStatus() != 1) {
+            throw new BizException("学生不存在或不在读");
+        }
+        EduOffering offering = offeringMapper.selectByIdForUpdate(request.getOfferingId());
         if (offering == null || offering.getStatus() == null || offering.getStatus() != 1) {
             throw new BizException("该教学班不存在或未开放选课");
         }
@@ -64,7 +74,9 @@ public class EnrollmentService extends ServiceImpl<EduEnrollmentMapper, EduEnrol
             throw new BizException("选课记录不存在");
         }
         enrollment.setScore(score);
-        updateById(enrollment);
+        if (!updateById(enrollment)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
     @Transactional

@@ -55,4 +55,7 @@ public interface DormRoomMapper extends BaseMapper<DormRoom> {
             """)
     List<RoomVO> selectOptions(@Param("keyword") String keyword,
                                @Param("buildingId") Long buildingId);
+
+    @Select("SELECT * FROM dorm_room WHERE id = #{id} AND deleted = 0 FOR UPDATE")
+    DormRoom selectByIdForUpdate(@Param("id") Long id);
 }

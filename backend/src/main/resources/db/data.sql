@@ -16,9 +16,9 @@ INSERT INTO sys_role (id, code, name, remark) VALUES
 INSERT INTO sys_menu (id, parent_id, name, path, component, icon, type, perms, sort, visible) VALUES
 (1, 0, '首页仪表盘', '/dashboard', 'dashboard/index', 'Odometer', 1, 'dashboard:view', 1, 1),
 (2, 0, '系统管理', '/system', NULL, 'Setting', 0, NULL, 2, 1),
-(21, 2, '用户管理', '/system/users', 'system/UserList', 'User', 1, 'system:user:list', 1, 1),
-(22, 2, '角色管理', '/system/roles', 'system/RoleList', 'Avatar', 1, 'system:role:list', 2, 1),
-(23, 2, '菜单管理', '/system/menus', 'system/MenuList', 'Menu', 1, 'system:menu:list', 3, 1),
+(21, 2, '用户管理', '/system/users', 'system/UserList', 'User', 1, 'system:user:view', 1, 1),
+(22, 2, '角色管理', '/system/roles', 'system/RoleList', 'Avatar', 1, 'system:user:view', 2, 1),
+(23, 2, '菜单管理', '/system/menus', 'system/MenuList', 'Menu', 1, 'system:user:view', 3, 1),
 (211, 21, '用户新增', NULL, NULL, NULL, 2, 'system:user:add', 1, 0),
 (212, 21, '用户编辑', NULL, NULL, NULL, 2, 'system:user:edit', 2, 0),
 (213, 21, '用户删除', NULL, NULL, NULL, 2, 'system:user:delete', 3, 0),
@@ -30,8 +30,8 @@ INSERT INTO sys_menu (id, parent_id, name, path, component, icon, type, perms, s
 (233, 23, '菜单删除', NULL, NULL, NULL, 2, 'system:menu:delete', 3, 0),
 
 (3, 0, '学生管理', '/student', NULL, 'School', 0, NULL, 3, 1),
-(31, 3, '学生档案', '/student/students', 'student/StudentList', 'UserFilled', 1, 'student:student:list', 1, 1),
-(32, 3, '组织架构', '/student/org', 'student/OrgStructure', 'OfficeBuilding', 1, 'student:org:list', 2, 1),
+(31, 3, '学生档案', '/student/students', 'student/StudentList', 'UserFilled', 1, 'student:view', 1, 1),
+(32, 3, '组织架构', '/student/org', 'student/OrgStructure', 'OfficeBuilding', 1, 'student:view', 2, 1),
 (311, 31, '学生新增', NULL, NULL, NULL, 2, 'student:student:add', 1, 0),
 (312, 31, '学生编辑', NULL, NULL, NULL, 2, 'student:student:edit', 2, 0),
 (313, 31, '学生删除', NULL, NULL, NULL, 2, 'student:student:delete', 3, 0),
@@ -40,10 +40,10 @@ INSERT INTO sys_menu (id, parent_id, name, path, component, icon, type, perms, s
 (323, 32, '组织删除', NULL, NULL, NULL, 2, 'student:org:delete', 3, 0),
 
 (4, 0, '教务管理', '/academic', NULL, 'Reading', 0, NULL, 4, 1),
-(41, 4, '课程管理', '/academic/courses', 'academic/CourseList', 'Collection', 1, 'academic:course:list', 1, 1),
-(42, 4, '开课管理', '/academic/offerings', 'academic/OfferingList', 'Calendar', 1, 'academic:offering:list', 2, 1),
-(43, 4, '选课管理', '/academic/enrollments', 'academic/EnrollmentList', 'Tickets', 1, 'academic:enrollment:list', 3, 1),
-(44, 4, '成绩管理', '/academic/grades', 'academic/GradeList', 'Document', 1, 'academic:grade:list', 4, 1),
+(41, 4, '课程管理', '/academic/courses', 'academic/CourseList', 'Collection', 1, 'academic:view', 1, 1),
+(42, 4, '开课管理', '/academic/offerings', 'academic/OfferingList', 'Calendar', 1, 'academic:view', 2, 1),
+(43, 4, '选课管理', '/academic/enrollments', 'academic/EnrollmentList', 'Tickets', 1, 'academic:view', 3, 1),
+(44, 4, '成绩管理', '/academic/grades', 'academic/GradeList', 'Document', 1, 'academic:view', 4, 1),
 (411, 41, '课程新增', NULL, NULL, NULL, 2, 'academic:course:add', 1, 0),
 (412, 41, '课程编辑', NULL, NULL, NULL, 2, 'academic:course:edit', 2, 0),
 (413, 41, '课程删除', NULL, NULL, NULL, 2, 'academic:course:delete', 3, 0),
@@ -55,7 +55,7 @@ INSERT INTO sys_menu (id, parent_id, name, path, component, icon, type, perms, s
 (441, 44, '成绩录入', NULL, NULL, NULL, 2, 'academic:grade:edit', 1, 0),
 
 (5, 0, '人事管理', '/hr', NULL, 'Postcard', 0, NULL, 5, 1),
-(51, 5, '教师档案', '/hr/teachers', 'hr/TeacherList', 'Avatar', 1, 'hr:teacher:list', 1, 1),
+(51, 5, '教师档案', '/hr/teachers', 'hr/TeacherList', 'Avatar', 1, 'hr:view', 1, 1),
 (511, 51, '教师新增', NULL, NULL, NULL, 2, 'hr:teacher:add', 1, 0),
 (512, 51, '教师编辑', NULL, NULL, NULL, 2, 'hr:teacher:edit', 2, 0),
 (513, 51, '教师删除', NULL, NULL, NULL, 2, 'hr:teacher:delete', 3, 0),
@@ -73,7 +73,7 @@ INSERT INTO sys_menu (id, parent_id, name, path, component, icon, type, perms, s
 (619, 61, '住宿删除', NULL, NULL, NULL, 2, 'dorm:assignment:delete', 9, 0),
 
 (7, 0, '财务学费', '/finance', NULL, 'Money', 0, NULL, 7, 1),
-(71, 7, '学费账单', '/finance/bills', 'finance/BillList', 'Document', 1, 'finance:bill:list', 1, 1),
+(71, 7, '学费账单', '/finance/bills', 'finance/BillList', 'Document', 1, 'finance:view', 1, 1),
 (711, 71, '账单新增', NULL, NULL, NULL, 2, 'finance:bill:add', 1, 0),
 (712, 71, '账单编辑', NULL, NULL, NULL, 2, 'finance:bill:edit', 2, 0),
 (713, 71, '账单删除', NULL, NULL, NULL, 2, 'finance:bill:delete', 3, 0);

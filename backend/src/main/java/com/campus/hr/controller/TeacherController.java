@@ -29,6 +29,7 @@ public class TeacherController {
     }
 
     @GetMapping
+    @RequirePermission("hr:view")
     public R<PageResult<TeacherVO>> page(@RequestParam(defaultValue = "1") long page,
                                          @RequestParam(defaultValue = "10") long size,
                                          @RequestParam(required = false) String keyword,
@@ -43,6 +44,7 @@ public class TeacherController {
     }
 
     @GetMapping("/{id}")
+    @RequirePermission("hr:view")
     public R<TeacherVO> detail(@PathVariable Long id) {
         return R.ok(teacherService.detail(id));
     }

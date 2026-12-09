@@ -52,7 +52,9 @@ public class TeacherService extends ServiceImpl<HrTeacherMapper, HrTeacher> {
         checkTeacherNo(teacher.getTeacherNo(), id);
         teacher.setId(id);
         teacher.setVersion(existing.getVersion());
-        updateById(teacher);
+        if (!updateById(teacher)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
     private void validate(HrTeacher teacher) {

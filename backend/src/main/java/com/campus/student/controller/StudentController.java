@@ -30,6 +30,7 @@ public class StudentController {
     }
 
     @GetMapping
+    @RequirePermission("student:view")
     public R<PageResult<StudentVO>> page(@RequestParam(defaultValue = "1") long page,
                                          @RequestParam(defaultValue = "10") long size,
                                          @RequestParam(required = false) String keyword,
@@ -40,11 +41,13 @@ public class StudentController {
     }
 
     @GetMapping("/{id}")
+    @RequirePermission("student:view")
     public R<StudentVO> detail(@PathVariable Long id) {
         return R.ok(studentService.detail(id));
     }
 
     @GetMapping("/options")
+    @RequirePermission("student:view")
     public R<List<StudentOption>> options(@RequestParam(required = false) String keyword) {
         return R.ok(studentService.options(keyword));
     }

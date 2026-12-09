@@ -62,7 +62,9 @@ public class StudentService extends ServiceImpl<StuStudentMapper, StuStudent> {
         }
         student.setId(id);
         student.setVersion(existing.getVersion());
-        updateById(student);
+        if (!updateById(student)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
     private void validate(StuStudent student) {

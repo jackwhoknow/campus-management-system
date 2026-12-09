@@ -29,6 +29,7 @@ public class OfferingController {
     }
 
     @GetMapping
+    @RequirePermission("academic:view")
     public R<PageResult<OfferingVO>> page(@RequestParam(defaultValue = "1") long page,
                                           @RequestParam(defaultValue = "10") long size,
                                           @RequestParam(required = false) String keyword,

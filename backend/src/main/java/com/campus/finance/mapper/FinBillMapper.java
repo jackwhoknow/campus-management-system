@@ -8,6 +8,9 @@ import com.campus.finance.vo.BillVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+
+import java.math.BigDecimal;
 
 @Mapper
 public interface FinBillMapper extends BaseMapper<FinBill> {
@@ -38,4 +41,14 @@ public interface FinBillMapper extends BaseMapper<FinBill> {
                                @Param("semester") String semester,
                                @Param("studentId") Long studentId,
                                @Param("feeType") String feeType);
+
+    @Update("""
+            UPDATE fin_bill
+            SET paid_amount = paid_amount + #{payAmount},
+                status = CASE WHEN paid_amount + #{payAmount} >= amount THEN 3 ELSE 2 END,
+                update_time = NOW()
+            WHERE id = #{id} AND deleted = 0
+              AND paid_amount + #{payAmount} <= amount
+            """)
+    int payAtomic(@Param("id") Long id, @Param("payAmount") BigDecimal payAmount);
 }

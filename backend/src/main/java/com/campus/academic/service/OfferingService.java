@@ -56,7 +56,9 @@ public class OfferingService extends ServiceImpl<EduOfferingMapper, EduOffering>
         }
         offering.setId(id);
         offering.setVersion(existing.getVersion());
-        updateById(offering);
+        if (!updateById(offering)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
     public void updateStatus(Long id, Integer status) {
@@ -71,7 +73,9 @@ public class OfferingService extends ServiceImpl<EduOfferingMapper, EduOffering>
         offering.setId(id);
         offering.setVersion(existing.getVersion());
         offering.setStatus(status);
-        updateById(offering);
+        if (!updateById(offering)) {
+            throw new BizException(409, "数据已被他人修改，请刷新后重试");
+        }
     }
 
     private void validate(EduOffering offering) {

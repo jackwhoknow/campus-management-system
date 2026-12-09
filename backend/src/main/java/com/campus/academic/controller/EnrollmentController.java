@@ -32,6 +32,7 @@ public class EnrollmentController {
     }
 
     @GetMapping
+    @RequirePermission("academic:view")
     public R<PageResult<EnrollmentVO>> page(@RequestParam(defaultValue = "1") long page,
                                             @RequestParam(defaultValue = "10") long size,
                                             @RequestParam(required = false) String keyword,
@@ -69,6 +70,7 @@ public class EnrollmentController {
     }
 
     @GetMapping("/transcript")
+    @RequirePermission("academic:view")
     public R<List<EnrollmentVO>> transcript(@RequestParam Long studentId,
                                             @RequestParam(required = false) String semester) {
         return R.ok(enrollmentService.transcript(studentId, semester));

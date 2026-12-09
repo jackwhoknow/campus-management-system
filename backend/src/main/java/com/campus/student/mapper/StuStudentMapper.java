@@ -63,4 +63,7 @@ public interface StuStudentMapper extends BaseMapper<StuStudent> {
             </script>
             """)
     List<StudentOption> selectOptions(@Param("keyword") String keyword);
+
+    @Select("SELECT * FROM stu_student WHERE id = #{id} AND deleted = 0 FOR UPDATE")
+    StuStudent selectByIdForUpdate(@Param("id") Long id);
 }
