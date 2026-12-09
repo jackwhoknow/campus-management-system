@@ -7,6 +7,7 @@ import lombok.Data;
 public class AssignmentVO extends DormAssignment {
     private String studentNo;
     private String studentName;
+    private Long buildingId;
     private String buildingName;
     private String roomNo;
 }

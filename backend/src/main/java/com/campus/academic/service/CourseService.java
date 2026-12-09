@@ -12,6 +12,7 @@ import com.campus.academic.vo.CourseVO;
 import com.campus.common.BizException;
 import com.campus.common.PageResult;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
@@ -24,8 +25,10 @@ public class CourseService extends ServiceImpl<EduCourseMapper, EduCourse> {
         this.offeringMapper = offeringMapper;
     }
 
-    public PageResult<CourseVO> page(long page, long size, String keyword, Long deptId) {
-        IPage<CourseVO> result = baseMapper.selectPageVO(new Page<>(page, size), keyword, deptId);
+    public PageResult<CourseVO> page(long page, long size, String keyword,
+                                     Long deptId, String courseType) {
+        IPage<CourseVO> result = baseMapper.selectPageVO(
+                new Page<>(page, size), keyword, deptId, courseType);
         return PageResult.of(result);
     }
 
@@ -34,6 +37,11 @@ public class CourseService extends ServiceImpl<EduCourseMapper, EduCourse> {
     }
 
     public void create(EduCourse course) {
+        validate(course);
+        Long exists = lambdaQuery().eq(EduCourse::getCode, course.getCode()).count();
+        if (exists != null && exists > 0) {
+            throw new BizException("课程代码已存在");
+        }
         save(course);
     }
 
@@ -42,9 +50,32 @@ public class CourseService extends ServiceImpl<EduCourseMapper, EduCourse> {
         if (existing == null) {
             throw new BizException("课程不存在");
         }
+        validate(course);
+        Long exists = lambdaQuery()
+                .eq(EduCourse::getCode, course.getCode())
+                .ne(EduCourse::getId, id)
+                .count();
+        if (exists != null && exists > 0) {
+            throw new BizException("课程代码已存在");
+        }
         course.setId(id);
         course.setVersion(existing.getVersion());
         updateById(course);
+    }
+
+    private void validate(EduCourse course) {
+        if (!StringUtils.hasText(course.getCode())) {
+            throw new BizException("课程代码不能为空");
+        }
+        if (!StringUtils.hasText(course.getName())) {
+            throw new BizException("课程名称不能为空");
+        }
+        if (course.getCredit() != null && course.getCredit().signum() < 0) {
+            throw new BizException("学分不能小于 0");
+        }
+        if (course.getHours() != null && course.getHours() < 0) {
+            throw new BizException("学时不能小于 0");
+        }
     }
 
     public void delete(Long id) {

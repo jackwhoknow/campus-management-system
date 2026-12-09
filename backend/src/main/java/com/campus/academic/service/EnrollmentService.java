@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.campus.academic.dto.EnrollmentRequest;
+import com.campus.academic.dto.ScoreBatchRequest;
 import com.campus.academic.entity.EduEnrollment;
 import com.campus.academic.entity.EduOffering;
 import com.campus.academic.mapper.EduEnrollmentMapper;
@@ -13,8 +14,10 @@ import com.campus.academic.vo.EnrollmentVO;
 import com.campus.common.BizException;
 import com.campus.common.PageResult;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class EnrollmentService extends ServiceImpl<EduEnrollmentMapper, EduEnrollment> {
@@ -62,5 +65,16 @@ public class EnrollmentService extends ServiceImpl<EduEnrollmentMapper, EduEnrol
         }
         enrollment.setScore(score);
         updateById(enrollment);
+    }
+
+    @Transactional
+    public void updateScores(List<ScoreBatchRequest.Item> items) {
+        for (ScoreBatchRequest.Item item : items) {
+            updateScore(item.getId(), item.getScore());
+        }
+    }
+
+    public List<EnrollmentVO> transcript(Long studentId, String semester) {
+        return baseMapper.selectByStudent(studentId, semester);
     }
 }

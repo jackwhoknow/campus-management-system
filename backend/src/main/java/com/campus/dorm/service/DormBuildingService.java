@@ -38,6 +38,49 @@ public class DormBuildingService extends ServiceImpl<DormBuildingMapper, DormBui
         return lambdaQuery().orderByAsc(DormBuilding::getId).list();
     }
 
+    public void create(DormBuilding building) {
+        validate(building);
+        checkCode(building.getCode(), null);
+        if (building.getFloors() == null || building.getFloors() < 1) {
+            building.setFloors(1);
+        }
+        save(building);
+    }
+
+    public void update(Long id, DormBuilding building) {
+        DormBuilding existing = getById(id);
+        if (existing == null) {
+            throw new BizException("楼栋不存在");
+        }
+        validate(building);
+        checkCode(building.getCode(), id);
+        building.setId(id);
+        building.setVersion(existing.getVersion());
+        updateById(building);
+    }
+
+    private void validate(DormBuilding building) {
+        if (!StringUtils.hasText(building.getCode())) {
+            throw new BizException("楼栋编号不能为空");
+        }
+        if (!StringUtils.hasText(building.getName())) {
+            throw new BizException("楼栋名称不能为空");
+        }
+        building.setCode(building.getCode().trim());
+        building.setName(building.getName().trim());
+    }
+
+    private void checkCode(String code, Long excludeId) {
+        LambdaQueryWrapper<DormBuilding> wrapper = new LambdaQueryWrapper<DormBuilding>()
+                .eq(DormBuilding::getCode, code);
+        if (excludeId != null) {
+            wrapper.ne(DormBuilding::getId, excludeId);
+        }
+        if (count(wrapper) > 0) {
+            throw new BizException("楼栋编号已存在");
+        }
+    }
+
     public void delete(Long id) {
         Long rooms = roomMapper.selectCount(new LambdaQueryWrapper<DormRoom>().eq(DormRoom::getBuildingId, id));
         if (rooms != null && rooms > 0) {

@@ -34,8 +34,14 @@ public class StudentController {
                                          @RequestParam(defaultValue = "10") long size,
                                          @RequestParam(required = false) String keyword,
                                          @RequestParam(required = false) Long deptId,
+                                         @RequestParam(required = false) Long majorId,
                                          @RequestParam(required = false) Long classId) {
-        return R.ok(studentService.page(page, size, keyword, deptId, classId));
+        return R.ok(studentService.page(page, size, keyword, deptId, majorId, classId));
+    }
+
+    @GetMapping("/{id}")
+    public R<StudentVO> detail(@PathVariable Long id) {
+        return R.ok(studentService.detail(id));
     }
 
     @GetMapping("/options")

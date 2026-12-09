@@ -16,6 +16,7 @@ public class EnrollmentVO {
     private String courseName;
     private String semester;
     private String teacherName;
+    private BigDecimal credit;
     private BigDecimal score;
     private Integer status;
     private LocalDateTime createTime;

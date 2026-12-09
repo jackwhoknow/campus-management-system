@@ -52,6 +52,10 @@ public class SysUserService extends ServiceImpl<SysUserMapper, SysUser> {
         if (!StringUtils.hasText(user.getUsername())) {
             throw new BizException("登录账号不能为空");
         }
+        Long exists = lambdaQuery().eq(SysUser::getUsername, user.getUsername()).count();
+        if (exists != null && exists > 0) {
+            throw new BizException("登录账号已存在");
+        }
         if (!StringUtils.hasText(user.getPassword())) {
             user.setPassword("123456");
         }
@@ -81,6 +85,17 @@ public class SysUserService extends ServiceImpl<SysUserMapper, SysUser> {
             userRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUserId, id));
             assignRoles(id, user.getRoleIds());
         }
+    }
+
+    @Transactional
+    public void resetPassword(Long id, String password) {
+        SysUser user = getById(id);
+        if (user == null) {
+            throw new BizException("用户不存在");
+        }
+        String raw = StringUtils.hasText(password) ? password : "123456";
+        user.setPassword(passwordEncoder.encode(raw));
+        updateById(user);
     }
 
     @Transactional

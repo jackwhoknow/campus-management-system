@@ -32,8 +32,9 @@ public class CourseController {
     public R<PageResult<CourseVO>> page(@RequestParam(defaultValue = "1") long page,
                                         @RequestParam(defaultValue = "10") long size,
                                         @RequestParam(required = false) String keyword,
-                                        @RequestParam(required = false) Long deptId) {
-        return R.ok(courseService.page(page, size, keyword, deptId));
+                                        @RequestParam(required = false) Long deptId,
+                                        @RequestParam(required = false) String courseType) {
+        return R.ok(courseService.page(page, size, keyword, deptId, courseType));
     }
 
     @GetMapping("/options")

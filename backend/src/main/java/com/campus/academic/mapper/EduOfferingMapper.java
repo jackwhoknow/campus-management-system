@@ -29,13 +29,17 @@ public interface EduOfferingMapper extends BaseMapper<EduOffering> {
                 AND (c.name LIKE CONCAT('%', #{keyword}, '%') OR c.code LIKE CONCAT('%', #{keyword}, '%'))
               </if>
               <if test="semester != null and semester != ''">AND o.semester = #{semester}</if>
+              <if test="courseId != null">AND o.course_id = #{courseId}</if>
+              <if test="teacherId != null">AND o.teacher_id = #{teacherId}</if>
             </where>
             ORDER BY o.id DESC
             </script>
             """)
     IPage<OfferingVO> selectPageVO(Page<OfferingVO> page,
                                    @Param("keyword") String keyword,
-                                   @Param("semester") String semester);
+                                   @Param("semester") String semester,
+                                   @Param("courseId") Long courseId,
+                                   @Param("teacherId") Long teacherId);
 
     @Select("""
             <script>
