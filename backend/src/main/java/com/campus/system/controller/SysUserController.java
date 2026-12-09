@@ -47,6 +47,14 @@ public class SysUserController {
         return R.ok();
     }
 
+    @PostMapping("/{id}/reset-password")
+    @RequirePermission("system:user:edit")
+    public R<Void> resetPassword(@PathVariable Long id,
+                                 @RequestParam(required = false) String password) {
+        userService.resetPassword(id, password);
+        return R.ok();
+    }
+
     @DeleteMapping("/{id}")
     @RequirePermission("system:user:delete")
     public R<Void> delete(@PathVariable Long id) {

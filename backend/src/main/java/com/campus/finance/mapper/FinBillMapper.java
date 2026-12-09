@@ -26,6 +26,8 @@ public interface FinBillMapper extends BaseMapper<FinBill> {
               </if>
               <if test="status != null">AND f.status = #{status}</if>
               <if test="semester != null and semester != ''">AND f.semester = #{semester}</if>
+              <if test="studentId != null">AND f.student_id = #{studentId}</if>
+              <if test="feeType != null and feeType != ''">AND f.fee_type = #{feeType}</if>
             </where>
             ORDER BY f.id DESC
             </script>
@@ -33,5 +35,7 @@ public interface FinBillMapper extends BaseMapper<FinBill> {
     IPage<BillVO> selectPageVO(Page<BillVO> page,
                                @Param("keyword") String keyword,
                                @Param("status") Integer status,
-                               @Param("semester") String semester);
+                               @Param("semester") String semester,
+                               @Param("studentId") Long studentId,
+                               @Param("feeType") String feeType);
 }

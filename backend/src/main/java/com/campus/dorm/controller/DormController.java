@@ -53,15 +53,14 @@ public class DormController {
     @PostMapping("/buildings")
     @RequirePermission("dorm:building:add")
     public R<Void> buildingCreate(@RequestBody DormBuilding building) {
-        buildingService.save(building);
+        buildingService.create(building);
         return R.ok();
     }
 
     @PutMapping("/buildings/{id}")
     @RequirePermission("dorm:building:edit")
     public R<Void> buildingUpdate(@PathVariable Long id, @RequestBody DormBuilding building) {
-        building.setId(id);
-        buildingService.updateById(building);
+        buildingService.update(id, building);
         return R.ok();
     }
 
@@ -126,6 +125,13 @@ public class DormController {
     @RequirePermission("dorm:assignment:edit")
     public R<Void> assignmentUpdate(@PathVariable Long id, @RequestBody DormAssignment assignment) {
         assignmentService.update(id, assignment);
+        return R.ok();
+    }
+
+    @PostMapping("/assignments/{id}/checkout")
+    @RequirePermission("dorm:assignment:edit")
+    public R<Void> assignmentCheckout(@PathVariable Long id) {
+        assignmentService.checkout(id);
         return R.ok();
     }
 

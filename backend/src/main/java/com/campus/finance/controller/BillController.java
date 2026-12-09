@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
+
 @RestController
 @RequestMapping("/api/v1/finance/bills")
 public class BillController {
@@ -31,8 +33,10 @@ public class BillController {
                                       @RequestParam(defaultValue = "10") long size,
                                       @RequestParam(required = false) String keyword,
                                       @RequestParam(required = false) Integer status,
-                                      @RequestParam(required = false) String semester) {
-        return R.ok(billService.page(page, size, keyword, status, semester));
+                                      @RequestParam(required = false) String semester,
+                                      @RequestParam(required = false) Long studentId,
+                                      @RequestParam(required = false) String feeType) {
+        return R.ok(billService.page(page, size, keyword, status, semester, studentId, feeType));
     }
 
     @PostMapping
@@ -46,6 +50,13 @@ public class BillController {
     @RequirePermission("finance:bill:edit")
     public R<Void> update(@PathVariable Long id, @RequestBody FinBill bill) {
         billService.update(id, bill);
+        return R.ok();
+    }
+
+    @PostMapping("/{id}/payment")
+    @RequirePermission("finance:bill:edit")
+    public R<Void> payment(@PathVariable Long id, @RequestParam BigDecimal amount) {
+        billService.pay(id, amount);
         return R.ok();
     }
 

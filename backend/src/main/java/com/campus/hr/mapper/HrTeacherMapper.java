@@ -25,13 +25,23 @@ public interface HrTeacherMapper extends BaseMapper<HrTeacher> {
                 AND (t.teacher_no LIKE CONCAT('%', #{keyword}, '%') OR t.name LIKE CONCAT('%', #{keyword}, '%'))
               </if>
               <if test="deptId != null">AND t.dept_id = #{deptId}</if>
+              <if test="title != null and title != ''">AND t.title = #{title}</if>
             </where>
             ORDER BY t.id
             </script>
             """)
     IPage<TeacherVO> selectPageVO(Page<TeacherVO> page,
                                   @Param("keyword") String keyword,
-                                  @Param("deptId") Long deptId);
+                                  @Param("deptId") Long deptId,
+                                  @Param("title") String title);
+
+    @Select("""
+            SELECT t.*, d.name AS dept_name
+            FROM hr_teacher t
+            LEFT JOIN org_dept d ON d.id = t.dept_id
+            WHERE t.id = #{id} AND t.deleted = 0
+            """)
+    TeacherVO selectDetail(@Param("id") Long id);
 
     @Select("""
             <script>

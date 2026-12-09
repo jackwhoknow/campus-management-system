@@ -32,13 +32,19 @@ public class TeacherController {
     public R<PageResult<TeacherVO>> page(@RequestParam(defaultValue = "1") long page,
                                          @RequestParam(defaultValue = "10") long size,
                                          @RequestParam(required = false) String keyword,
-                                         @RequestParam(required = false) Long deptId) {
-        return R.ok(teacherService.page(page, size, keyword, deptId));
+                                         @RequestParam(required = false) Long deptId,
+                                         @RequestParam(required = false) String title) {
+        return R.ok(teacherService.page(page, size, keyword, deptId, title));
     }
 
     @GetMapping("/options")
     public R<List<TeacherVO>> options(@RequestParam(required = false) String keyword) {
         return R.ok(teacherService.options(keyword));
+    }
+
+    @GetMapping("/{id}")
+    public R<TeacherVO> detail(@PathVariable Long id) {
+        return R.ok(teacherService.detail(id));
     }
 
     @PostMapping

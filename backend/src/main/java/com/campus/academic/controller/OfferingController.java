@@ -32,8 +32,10 @@ public class OfferingController {
     public R<PageResult<OfferingVO>> page(@RequestParam(defaultValue = "1") long page,
                                           @RequestParam(defaultValue = "10") long size,
                                           @RequestParam(required = false) String keyword,
-                                          @RequestParam(required = false) String semester) {
-        return R.ok(offeringService.page(page, size, keyword, semester));
+                                          @RequestParam(required = false) String semester,
+                                          @RequestParam(required = false) Long courseId,
+                                          @RequestParam(required = false) Long teacherId) {
+        return R.ok(offeringService.page(page, size, keyword, semester, courseId, teacherId));
     }
 
     @GetMapping("/options")
@@ -53,6 +55,13 @@ public class OfferingController {
     @RequirePermission("academic:offering:edit")
     public R<Void> update(@PathVariable Long id, @RequestBody EduOffering offering) {
         offeringService.update(id, offering);
+        return R.ok();
+    }
+
+    @PutMapping("/{id}/status")
+    @RequirePermission("academic:offering:edit")
+    public R<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
+        offeringService.updateStatus(id, status);
         return R.ok();
     }
 

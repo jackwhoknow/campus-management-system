@@ -1,6 +1,7 @@
 package com.campus.academic.controller;
 
 import com.campus.academic.dto.EnrollmentRequest;
+import com.campus.academic.dto.ScoreBatchRequest;
 import com.campus.academic.dto.ScoreRequest;
 import com.campus.academic.service.EnrollmentService;
 import com.campus.academic.vo.EnrollmentVO;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/enrollments")
@@ -56,5 +59,18 @@ public class EnrollmentController {
     public R<Void> updateScore(@PathVariable Long id, @RequestBody @Valid ScoreRequest request) {
         enrollmentService.updateScore(id, request.getScore());
         return R.ok();
+    }
+
+    @PutMapping("/scores")
+    @RequirePermission("academic:grade:edit")
+    public R<Void> updateScores(@RequestBody @Valid ScoreBatchRequest request) {
+        enrollmentService.updateScores(request.getItems());
+        return R.ok();
+    }
+
+    @GetMapping("/transcript")
+    public R<List<EnrollmentVO>> transcript(@RequestParam Long studentId,
+                                            @RequestParam(required = false) String semester) {
+        return R.ok(enrollmentService.transcript(studentId, semester));
     }
 }

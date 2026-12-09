@@ -25,13 +25,15 @@ public interface EduCourseMapper extends BaseMapper<EduCourse> {
                 AND (c.name LIKE CONCAT('%', #{keyword}, '%') OR c.code LIKE CONCAT('%', #{keyword}, '%'))
               </if>
               <if test="deptId != null">AND c.dept_id = #{deptId}</if>
+              <if test="courseType != null and courseType != ''">AND c.course_type = #{courseType}</if>
             </where>
             ORDER BY c.id
             </script>
             """)
     IPage<CourseVO> selectPageVO(Page<CourseVO> page,
                                  @Param("keyword") String keyword,
-                                 @Param("deptId") Long deptId);
+                                 @Param("deptId") Long deptId,
+                                 @Param("courseType") String courseType);
 
     @Select("""
             <script>

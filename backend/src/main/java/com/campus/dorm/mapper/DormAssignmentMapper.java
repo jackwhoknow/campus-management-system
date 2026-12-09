@@ -15,7 +15,7 @@ public interface DormAssignmentMapper extends BaseMapper<DormAssignment> {
     @Select("""
             <script>
             SELECT a.*, s.student_no, s.name AS student_name,
-                   b.name AS building_name, r.room_no
+                   r.building_id, b.name AS building_name, r.room_no
             FROM dorm_assignment a
             LEFT JOIN stu_student s ON s.id = a.student_id
             LEFT JOIN dorm_room r ON r.id = a.room_id
