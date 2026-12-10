@@ -7,6 +7,7 @@ import com.campus.student.entity.StuStudent;
 import com.campus.student.service.StudentService;
 import com.campus.student.vo.StudentOption;
 import com.campus.student.vo.StudentVO;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -54,14 +55,14 @@ public class StudentController {
 
     @PostMapping
     @RequirePermission("student:student:add")
-    public R<Void> create(@RequestBody StuStudent student) {
+    public R<Void> create(@RequestBody @Valid StuStudent student) {
         studentService.create(student);
         return R.ok();
     }
 
     @PutMapping("/{id}")
     @RequirePermission("student:student:edit")
-    public R<Void> update(@PathVariable Long id, @RequestBody StuStudent student) {
+    public R<Void> update(@PathVariable Long id, @RequestBody @Valid StuStudent student) {
         studentService.update(id, student);
         return R.ok();
     }
@@ -69,7 +70,7 @@ public class StudentController {
     @DeleteMapping("/{id}")
     @RequirePermission("student:student:delete")
     public R<Void> delete(@PathVariable Long id) {
-        studentService.removeById(id);
+        studentService.delete(id);
         return R.ok();
     }
 }

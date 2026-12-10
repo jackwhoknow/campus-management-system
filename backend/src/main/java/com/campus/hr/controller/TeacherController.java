@@ -6,6 +6,7 @@ import com.campus.hr.entity.HrTeacher;
 import com.campus.hr.service.TeacherService;
 import com.campus.hr.vo.TeacherVO;
 import com.campus.security.RequirePermission;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -51,14 +52,14 @@ public class TeacherController {
 
     @PostMapping
     @RequirePermission("hr:teacher:add")
-    public R<Void> create(@RequestBody HrTeacher teacher) {
+    public R<Void> create(@RequestBody @Valid HrTeacher teacher) {
         teacherService.create(teacher);
         return R.ok();
     }
 
     @PutMapping("/{id}")
     @RequirePermission("hr:teacher:edit")
-    public R<Void> update(@PathVariable Long id, @RequestBody HrTeacher teacher) {
+    public R<Void> update(@PathVariable Long id, @RequestBody @Valid HrTeacher teacher) {
         teacherService.update(id, teacher);
         return R.ok();
     }
@@ -66,7 +67,7 @@ public class TeacherController {
     @DeleteMapping("/{id}")
     @RequirePermission("hr:teacher:delete")
     public R<Void> delete(@PathVariable Long id) {
-        teacherService.removeById(id);
+        teacherService.delete(id);
         return R.ok();
     }
 }

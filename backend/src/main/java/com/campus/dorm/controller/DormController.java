@@ -11,6 +11,7 @@ import com.campus.dorm.service.DormRoomService;
 import com.campus.dorm.vo.AssignmentVO;
 import com.campus.dorm.vo.RoomVO;
 import com.campus.security.RequirePermission;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -54,14 +55,14 @@ public class DormController {
 
     @PostMapping("/buildings")
     @RequirePermission("dorm:building:add")
-    public R<Void> buildingCreate(@RequestBody DormBuilding building) {
+    public R<Void> buildingCreate(@RequestBody @Valid DormBuilding building) {
         buildingService.create(building);
         return R.ok();
     }
 
     @PutMapping("/buildings/{id}")
     @RequirePermission("dorm:building:edit")
-    public R<Void> buildingUpdate(@PathVariable Long id, @RequestBody DormBuilding building) {
+    public R<Void> buildingUpdate(@PathVariable Long id, @RequestBody @Valid DormBuilding building) {
         buildingService.update(id, building);
         return R.ok();
     }
@@ -90,14 +91,14 @@ public class DormController {
 
     @PostMapping("/rooms")
     @RequirePermission("dorm:room:add")
-    public R<Void> roomCreate(@RequestBody DormRoom room) {
+    public R<Void> roomCreate(@RequestBody @Valid DormRoom room) {
         roomService.create(room);
         return R.ok();
     }
 
     @PutMapping("/rooms/{id}")
     @RequirePermission("dorm:room:edit")
-    public R<Void> roomUpdate(@PathVariable Long id, @RequestBody DormRoom room) {
+    public R<Void> roomUpdate(@PathVariable Long id, @RequestBody @Valid DormRoom room) {
         roomService.update(id, room);
         return R.ok();
     }
@@ -120,14 +121,14 @@ public class DormController {
 
     @PostMapping("/assignments")
     @RequirePermission("dorm:assignment:add")
-    public R<Void> assignmentCreate(@RequestBody DormAssignment assignment) {
+    public R<Void> assignmentCreate(@RequestBody @Valid DormAssignment assignment) {
         assignmentService.create(assignment);
         return R.ok();
     }
 
     @PutMapping("/assignments/{id}")
     @RequirePermission("dorm:assignment:edit")
-    public R<Void> assignmentUpdate(@PathVariable Long id, @RequestBody DormAssignment assignment) {
+    public R<Void> assignmentUpdate(@PathVariable Long id, @RequestBody @Valid DormAssignment assignment) {
         assignmentService.update(id, assignment);
         return R.ok();
     }

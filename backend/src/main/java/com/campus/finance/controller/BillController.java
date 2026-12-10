@@ -6,6 +6,7 @@ import com.campus.finance.entity.FinBill;
 import com.campus.finance.service.BillService;
 import com.campus.finance.vo.BillVO;
 import com.campus.security.RequirePermission;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,14 +43,14 @@ public class BillController {
 
     @PostMapping
     @RequirePermission("finance:bill:add")
-    public R<Void> create(@RequestBody FinBill bill) {
+    public R<Void> create(@RequestBody @Valid FinBill bill) {
         billService.create(bill);
         return R.ok();
     }
 
     @PutMapping("/{id}")
     @RequirePermission("finance:bill:edit")
-    public R<Void> update(@PathVariable Long id, @RequestBody FinBill bill) {
+    public R<Void> update(@PathVariable Long id, @RequestBody @Valid FinBill bill) {
         billService.update(id, bill);
         return R.ok();
     }

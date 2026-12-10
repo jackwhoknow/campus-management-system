@@ -6,6 +6,7 @@ import com.campus.academic.vo.CourseVO;
 import com.campus.common.PageResult;
 import com.campus.common.R;
 import com.campus.security.RequirePermission;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,14 +46,14 @@ public class CourseController {
 
     @PostMapping
     @RequirePermission("academic:course:add")
-    public R<Void> create(@RequestBody EduCourse course) {
+    public R<Void> create(@RequestBody @Valid EduCourse course) {
         courseService.create(course);
         return R.ok();
     }
 
     @PutMapping("/{id}")
     @RequirePermission("academic:course:edit")
-    public R<Void> update(@PathVariable Long id, @RequestBody EduCourse course) {
+    public R<Void> update(@PathVariable Long id, @RequestBody @Valid EduCourse course) {
         courseService.update(id, course);
         return R.ok();
     }

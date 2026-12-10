@@ -4,18 +4,27 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.campus.academic.entity.EduOffering;
+import com.campus.academic.mapper.EduOfferingMapper;
 import com.campus.common.BizException;
 import com.campus.common.PageResult;
 import com.campus.hr.entity.HrTeacher;
 import com.campus.hr.mapper.HrTeacherMapper;
 import com.campus.hr.vo.TeacherVO;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
 
 @Service
 public class TeacherService extends ServiceImpl<HrTeacherMapper, HrTeacher> {
+
+    private final EduOfferingMapper offeringMapper;
+
+    public TeacherService(EduOfferingMapper offeringMapper) {
+        this.offeringMapper = offeringMapper;
+    }
 
     public PageResult<TeacherVO> page(long page, long size, String keyword, Long deptId, String title) {
         IPage<TeacherVO> result = baseMapper.selectPageVO(new Page<>(page, size), keyword, deptId, title);
@@ -55,6 +64,19 @@ public class TeacherService extends ServiceImpl<HrTeacherMapper, HrTeacher> {
         if (!updateById(teacher)) {
             throw new BizException(409, "数据已被他人修改，请刷新后重试");
         }
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        if (getById(id) == null) {
+            throw new BizException("教师不存在或已删除");
+        }
+        Long offerings = offeringMapper.selectCount(
+                new LambdaQueryWrapper<EduOffering>().eq(EduOffering::getTeacherId, id));
+        if (offerings != null && offerings > 0) {
+            throw new BizException("该教师存在开课记录，请先删除开课或更换任课教师");
+        }
+        removeById(id);
     }
 
     private void validate(HrTeacher teacher) {

@@ -12,6 +12,7 @@ import com.campus.student.service.OrgDeptService;
 import com.campus.student.service.OrgMajorService;
 import com.campus.student.vo.OrgClassVO;
 import com.campus.student.vo.OrgMajorVO;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,14 +53,14 @@ public class OrgController {
 
     @PostMapping("/depts")
     @RequirePermission("student:org:add")
-    public R<Void> deptCreate(@RequestBody OrgDept dept) {
+    public R<Void> deptCreate(@RequestBody @Valid OrgDept dept) {
         deptService.save(dept);
         return R.ok();
     }
 
     @PutMapping("/depts/{id}")
     @RequirePermission("student:org:edit")
-    public R<Void> deptUpdate(@PathVariable Long id, @RequestBody OrgDept dept) {
+    public R<Void> deptUpdate(@PathVariable Long id, @RequestBody @Valid OrgDept dept) {
         OrgDept existing = deptService.getById(id);
         if (existing == null) {
             throw new BizException("院系不存在");
@@ -94,14 +95,14 @@ public class OrgController {
 
     @PostMapping("/majors")
     @RequirePermission("student:org:add")
-    public R<Void> majorCreate(@RequestBody OrgMajor major) {
+    public R<Void> majorCreate(@RequestBody @Valid OrgMajor major) {
         majorService.save(major);
         return R.ok();
     }
 
     @PutMapping("/majors/{id}")
     @RequirePermission("student:org:edit")
-    public R<Void> majorUpdate(@PathVariable Long id, @RequestBody OrgMajor major) {
+    public R<Void> majorUpdate(@PathVariable Long id, @RequestBody @Valid OrgMajor major) {
         OrgMajor existing = majorService.getById(id);
         if (existing == null) {
             throw new BizException("专业不存在");
@@ -136,14 +137,14 @@ public class OrgController {
 
     @PostMapping("/classes")
     @RequirePermission("student:org:add")
-    public R<Void> classCreate(@RequestBody OrgClass clazz) {
+    public R<Void> classCreate(@RequestBody @Valid OrgClass clazz) {
         classService.save(clazz);
         return R.ok();
     }
 
     @PutMapping("/classes/{id}")
     @RequirePermission("student:org:edit")
-    public R<Void> classUpdate(@PathVariable Long id, @RequestBody OrgClass clazz) {
+    public R<Void> classUpdate(@PathVariable Long id, @RequestBody @Valid OrgClass clazz) {
         OrgClass existing = classService.getById(id);
         if (existing == null) {
             throw new BizException("班级不存在");

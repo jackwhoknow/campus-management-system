@@ -2,6 +2,7 @@ package com.campus.common;
 
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -21,7 +22,7 @@ public class GlobalExceptionHandler {
     public R<Void> handleValidation(BindException e) {
         String msg = e.getBindingResult().getFieldErrors().stream()
                 .findFirst()
-                .map(f -> f.getField() + " " + f.getDefaultMessage())
+                .map(f -> f.getDefaultMessage())
                 .orElse("参数校验失败");
         return R.fail(400, msg);
     }
@@ -36,6 +37,12 @@ public class GlobalExceptionHandler {
     public R<Void> handleDuplicate(DuplicateKeyException e) {
         log.warn("唯一性冲突: {}", e.getMessage());
         return R.fail(400, "数据已存在，请检查编号/名称等唯一字段");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public R<Void> handleDataIntegrity(DataIntegrityViolationException e) {
+        log.warn("数据完整性校验失败: {}", e.getMostSpecificCause().getMessage());
+        return R.fail(400, "提交内容不合法：字段长度或格式超出限制");
     }
 
     @ExceptionHandler(Exception.class)

@@ -6,6 +6,7 @@ import com.campus.academic.vo.OfferingVO;
 import com.campus.common.PageResult;
 import com.campus.common.R;
 import com.campus.security.RequirePermission;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,14 +48,14 @@ public class OfferingController {
 
     @PostMapping
     @RequirePermission("academic:offering:add")
-    public R<Void> create(@RequestBody EduOffering offering) {
+    public R<Void> create(@RequestBody @Valid EduOffering offering) {
         offeringService.create(offering);
         return R.ok();
     }
 
     @PutMapping("/{id}")
     @RequirePermission("academic:offering:edit")
-    public R<Void> update(@PathVariable Long id, @RequestBody EduOffering offering) {
+    public R<Void> update(@PathVariable Long id, @RequestBody @Valid EduOffering offering) {
         offeringService.update(id, offering);
         return R.ok();
     }
