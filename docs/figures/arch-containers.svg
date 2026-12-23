@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="940" viewBox="0 0 1280 940">
+<title>图 2  容器与部署视图（C4-L2）</title>
+<defs>
+  <marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker>
+  <marker id="a-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F3864"/></marker>
+  <marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E6E"/></marker>
+  <marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A227"/></marker>
+</defs>
+<rect width="1280" height="940" fill="#FFFFFF"/>
+<text x="24" y="34" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="bold" fill="#1F3864">图 2  容器与部署视图（C4-L2）</text>
+<text x="24" y="62" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#64748B" text-anchor="start" font-weight="normal">每个框都是一个可独立部署/运维的单元；箭头是唯一允许的调用方向</text>
+<rect x="24" y="78" width="1232" height="92" rx="8" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1.2" opacity="1" stroke-dasharray="6 4"/>
+<text x="40" y="102" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">客户端</text>
+<rect x="150" y="88" width="300" height="72" rx="8" fill="#FFFFFF" stroke="#0F6E6E" stroke-width="1.5" opacity="1"/>
+<text x="300.0" y="119.75" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#1F2937" text-anchor="middle" font-weight="bold">PC 浏览器（B/S，唯一 PC 形态）</text>
+<text x="300.0" y="136.25" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">管理端 SPA + 学生端 SPA</text>
+<rect x="480" y="88" width="300" height="72" rx="8" fill="#FFFFFF" stroke="#0F6E6E" stroke-width="1.5" opacity="1"/>
+<text x="630.0" y="119.75" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#1F2937" text-anchor="middle" font-weight="bold">Android / iOS App</text>
+<text x="630.0" y="136.25" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">跨端框架 + 原生插件</text>
+<rect x="810" y="88" width="300" height="72" rx="8" fill="#FFFFFF" stroke="#0F6E6E" stroke-width="1.5" opacity="1" stroke-dasharray="5 4"/>
+<text x="960.0" y="119.75" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#1F2937" text-anchor="middle" font-weight="bold">HarmonyOS NEXT App</text>
+<text x="960.0" y="136.25" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">ArkTS 原生工程（二期）</text>
+<rect x="150" y="194" width="960" height="62" rx="8" fill="#C9A227" stroke="#C9A227" stroke-width="1.5" opacity="1"/>
+<text x="630.0" y="220.75" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="bold">接入层 ×2（OpenResty / Nginx 双活 + VIP）</text>
+<text x="630.0" y="237.25" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="normal">TLS · WAF · 全局限流 · 静态资源 · 按校区路由 cell · 强更拦截 426</text>
+<line x1="300" y1="160" x2="300" y2="194" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-gray)"/>
+<line x1="630" y1="160" x2="630" y2="194" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-gray)"/>
+<line x1="960" y1="160" x2="960" y2="194" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-gray)"/>
+<text x="1122" y="186" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#64748B" text-anchor="start" font-weight="normal">HTTPS · Bearer JWT</text>
+<rect x="150" y="286" width="300" height="128" rx="10" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.6" opacity="1"/>
+<rect x="150" y="286" width="300" height="30" rx="10" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="300" y="307" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">平台 cell</text>
+<text x="300" y="334" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">8–12 实例（M2）</text>
+<text x="300" y="358" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">登录/权限/校区/集成</text>
+<text x="300" y="382" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">汇总/审计/m 聚合</text>
+<line x1="300" y1="256" x2="300" y2="286" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-gray)"/>
+<rect x="480" y="286" width="300" height="128" rx="10" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.6" opacity="1"/>
+<rect x="480" y="286" width="300" height="30" rx="10" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="630" y="307" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">北京 cell</text>
+<text x="630" y="334" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">12–20 实例</text>
+<text x="630" y="358" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">教务/学籍/宿舍</text>
+<text x="630" y="382" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">收费/门户/选课</text>
+<line x1="630" y1="256" x2="630" y2="286" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-gray)"/>
+<rect x="810" y="286" width="300" height="128" rx="10" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.6" opacity="1"/>
+<rect x="810" y="286" width="300" height="30" rx="10" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="960" y="307" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#FFFFFF" text-anchor="middle" font-weight="bold">分校 cell ×5</text>
+<text x="960" y="334" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">各 4–8 实例</text>
+<text x="960" y="358" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">本校区业务</text>
+<text x="960" y="382" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">独立故障域</text>
+<line x1="960" y1="256" x2="960" y2="286" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-gray)"/>
+<text x="640" y="436" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#64748B" text-anchor="middle" font-weight="normal">应用实例：40–72 台（8C16G / 分校 4C8G），按 cell 独立扩容与灰度</text>
+<rect x="24" y="456" width="600" height="250" rx="8" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1.2" opacity="1" stroke-dasharray="6 4"/>
+<text x="40" y="480" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">数据层（每 cell 只连中心库 + 本校区库）</text>
+<rect x="46" y="496" width="250" height="84" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.5" opacity="1"/>
+<text x="171.0" y="525.5" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#1F2937" text-anchor="middle" font-weight="bold">中心库 MySQL 8.0</text>
+<text x="171.0" y="542.0" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">账号/权限/校区/审计</text>
+<text x="171.0" y="558.5" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">汇总/Outbox · 主 + 副本</text>
+<rect x="320" y="496" width="280" height="84" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.5" opacity="1"/>
+<text x="460.0" y="533.75" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#1F2937" text-anchor="middle" font-weight="bold">校区库 主库</text>
+<text x="460.0" y="550.25" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">MySQL 8.0 / SQL Server 2022</text>
+<rect x="320" y="600" width="280" height="84" rx="8" fill="#FFFFFF" stroke="#0F6E6E" stroke-width="1.5" opacity="1" stroke-dasharray="5 4"/>
+<text x="460.0" y="637.75" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#1F2937" text-anchor="middle" font-weight="bold">校区库 只读副本</text>
+<text x="460.0" y="654.25" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">M2 起承载 2,600 QPS 读</text>
+<line x1="460" y1="582" x2="460" y2="598" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-gray)"/>
+<text x="512" y="596" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#64748B" text-anchor="middle" font-weight="normal">复制</text>
+<line x1="480" y1="468" x2="480" y2="494" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-gray)"/>
+<rect x="652" y="456" width="604" height="250" rx="8" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1.2" opacity="1" stroke-dasharray="6 4"/>
+<text x="668" y="480" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">共享组件（与应用集群隔离）</text>
+<rect x="674" y="496" width="270" height="84" rx="8" fill="#FFFFFF" stroke="#0F6E6E" stroke-width="1.5" opacity="1"/>
+<text x="809.0" y="533.75" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#1F2937" text-anchor="middle" font-weight="bold">Redis Cluster 3主3从→6主6从</text>
+<text x="809.0" y="550.25" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">缓存 / 限流 / 排队 / 锁 / Stream</text>
+<rect x="968" y="496" width="266" height="84" rx="8" fill="#FFFFFF" stroke="#0F6E6E" stroke-width="1.5" opacity="1" stroke-dasharray="5 4"/>
+<text x="1101.0" y="533.75" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#1F2937" text-anchor="middle" font-weight="bold">MQ（M2 引入）</text>
+<text x="1101.0" y="550.25" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">选课 / 账单 / Outbox 事件</text>
+<rect x="674" y="600" width="270" height="84" rx="8" fill="#FFFFFF" stroke="#C9A227" stroke-width="1.5" opacity="1"/>
+<text x="809.0" y="637.75" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#1F2937" text-anchor="middle" font-weight="bold">推送网关 ×2（4C8G）</text>
+<text x="809.0" y="654.25" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">APNs / Push Kit / 厂商通道</text>
+<rect x="968" y="600" width="266" height="84" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" opacity="1"/>
+<text x="1101.0" y="637.75" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#1F2937" text-anchor="middle" font-weight="bold">可观测 ×2</text>
+<text x="1101.0" y="654.25" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="middle" font-weight="normal">Prometheus/Grafana/SkyWalking</text>
+<rect x="24" y="730" width="1232" height="84" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" opacity="1"/>
+<text x="40" y="754" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#A63A2E" text-anchor="start" font-weight="bold">硬约束</text>
+<text x="110" y="754" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" fill="#1F2937" text-anchor="start" font-weight="normal">① 应用实例不得全连 6 个校区库（连接数会 ×6）　② 跨校区不联表、不跨库事务，只经中心库汇总表异步汇合</text>
+<text x="110" y="780" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" fill="#1F2937" text-anchor="start" font-weight="normal">③ 只有接入层对外暴露 443；数据库与 Redis 不开放公网　④ 内网 10 GbE（Redis 复制链路约 1.25 Gbps）</text>
+<rect x="24" y="838" width="1232" height="34" rx="6" fill="#F4F1E9" stroke="#C9A227" stroke-width="1.2" opacity="1"/>
+<text x="36" y="860" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">说明：移动端与 PC 端共用同一套 /api/v1，不设第二套后端；推送出站只经推送网关，业务代码不直连厂商 SDK。</text>
+</svg>

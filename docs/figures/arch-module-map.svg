@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920">
+<title>图 5  模块地图：需求落到谁、改哪个目录、动哪张表</title>
+<defs>
+  <marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker>
+  <marker id="a-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F3864"/></marker>
+  <marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E6E"/></marker>
+  <marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A227"/></marker>
+</defs>
+<rect width="1280" height="920" fill="#FFFFFF"/>
+<text x="24" y="34" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="bold" fill="#1F3864">图 5  模块地图：需求落到谁、改哪个目录、动哪张表</text>
+<text x="24" y="62" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#64748B" text-anchor="start" font-weight="normal">每个模块一行；前端目录与后端包一一对应，接口前缀是双方唯一对接点</text>
+<rect x="28" y="78" width="1224" height="36" rx="6" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="38" y="101" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#FFFFFF" text-anchor="start" font-weight="bold">模块</text>
+<text x="198" y="101" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#FFFFFF" text-anchor="start" font-weight="bold">前端目录 / 入口</text>
+<text x="538" y="101" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#FFFFFF" text-anchor="start" font-weight="bold">后端包</text>
+<text x="774" y="101" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#FFFFFF" text-anchor="start" font-weight="bold">接口前缀</text>
+<text x="1010" y="101" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#FFFFFF" text-anchor="start" font-weight="bold">主表</text>
+<rect x="28" y="114" width="1224" height="58" rx="5" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="148" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">登录认证</text>
+<text x="198" y="148" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">views/login · stores/auth.ts</text>
+<text x="538" y="148" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">auth/ · security/</text>
+<text x="774" y="148" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/auth</text>
+<text x="1010" y="148" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">sys_user · sys_user_role</text>
+<rect x="28" y="176" width="1224" height="58" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="210" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">校区</text>
+<text x="198" y="210" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">views/system/CampusList</text>
+<text x="538" y="210" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">campus/</text>
+<text x="774" y="210" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/campuses</text>
+<text x="1010" y="210" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">sys_campus · health</text>
+<rect x="28" y="238" width="1224" height="58" rx="5" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="272" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">系统管理</text>
+<text x="198" y="272" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">views/system/**</text>
+<text x="538" y="272" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">system/</text>
+<text x="774" y="272" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/system</text>
+<text x="1010" y="272" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">sys_user/role/menu/dict</text>
+<rect x="28" y="300" width="1224" height="58" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="334" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">教务</text>
+<text x="198" y="334" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">views/academic/**</text>
+<text x="538" y="334" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">academic/</text>
+<text x="774" y="334" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/academic</text>
+<text x="1010" y="334" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">edu_course/offering/grade</text>
+<rect x="28" y="362" width="1224" height="58" rx="5" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="396" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">选课</text>
+<text x="198" y="396" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">views/academic/Enroll*</text>
+<text x="538" y="396" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">academic/ + infra/queue</text>
+<text x="774" y="396" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/enrollments</text>
+<text x="1010" y="396" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">edu_enrollment</text>
+<rect x="28" y="424" width="1224" height="58" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="458" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">学籍</text>
+<text x="198" y="458" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">views/student/**</text>
+<text x="538" y="458" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">student/</text>
+<text x="774" y="458" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/students</text>
+<text x="1010" y="458" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">stu_student · org_*</text>
+<rect x="28" y="486" width="1224" height="58" rx="5" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="520" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">宿舍</text>
+<text x="198" y="520" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">views/dorm/**</text>
+<text x="538" y="520" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">dorm/</text>
+<text x="774" y="520" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/dorm</text>
+<text x="1010" y="520" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">dorm_building/room</text>
+<rect x="28" y="548" width="1224" height="58" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="582" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">收费</text>
+<text x="198" y="582" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">views/finance/**</text>
+<text x="538" y="582" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">finance/</text>
+<text x="774" y="582" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/finance</text>
+<text x="1010" y="582" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">fin_bill · fin_payment</text>
+<rect x="28" y="610" width="1224" height="58" rx="5" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="644" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">学生门户</text>
+<text x="198" y="644" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">views/my/**</text>
+<text x="538" y="644" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">portal/</text>
+<text x="774" y="644" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/my</text>
+<text x="1010" y="644" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">只读聚合（不落表）</text>
+<rect x="28" y="672" width="1224" height="58" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="706" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">集成</text>
+<text x="198" y="706" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">views/system/Integration</text>
+<text x="538" y="706" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">integration/</text>
+<text x="774" y="706" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/integration</text>
+<text x="1010" y="706" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">sys_outbox_event</text>
+<rect x="28" y="734" width="1224" height="58" rx="5" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<text x="38" y="768" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#1F3864" text-anchor="start" font-weight="bold">移动端支撑</text>
+<text x="198" y="768" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#1F2937" text-anchor="start" font-weight="normal">无 Web 页面（App 调用）</text>
+<text x="538" y="768" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#0F6E6E" text-anchor="start" font-weight="normal">mobile/</text>
+<text x="774" y="768" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" fill="#C9A227" text-anchor="start" font-weight="bold">/api/v1/m</text>
+<text x="1010" y="768" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#1F2937" text-anchor="start" font-weight="normal">sys_user_device · app_version</text>
+<rect x="28" y="800" width="1224" height="42" rx="6" fill="#F4F1E9" stroke="#C9A227" stroke-width="1.2" opacity="1"/>
+<text x="42" y="827" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">跨模块改动规则：只改页面→前端；新增字段→先改契约再并行；新增规则→后端 L4；跨两个模块→由被调用方提供只读接口（单跳）；涉及外部系统→后端集成模块。</text>
+<rect x="28" y="856" width="1224" height="34" rx="6" fill="#F4F1E9" stroke="#C9A227" stroke-width="1.2" opacity="1"/>
+<text x="40" y="878" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">维护要求：新增模块必须在“图 5 + 3.5 表格 + api-spec 清单 + data-design 表结构”四处同时登记，缺一处视为未完成。</text>
+</svg>

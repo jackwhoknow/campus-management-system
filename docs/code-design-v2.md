@@ -2,13 +2,13 @@
 
 | 项 | 内容 |
 |---|---|
-| 文档版本 | V2.2 |
+| 文档版本 | V2.5 |
 | 状态 | 设计定稿（待评审） |
-| 依据 | [architecture-v2.md](architecture-v2.md)、[data-design-v2.md](data-design-v2.md) |
+| 依据 | [architecture-v2.md](architecture-v2.md)、[data-design-v2.md](data-design-v2.md)、[api-spec-v1.md](api-spec-v1.md) |
 | 基线代码 | 当前 `develop` 分支（单校区版本） |
 | 说明 | 本文只描述设计与改造清单，**不含实现代码**；实施按第 10 章批次推进 |
 
-> 修订记录：V2.1 增加教师跨校区授课（账号-校区映射、按校区切换）、统一学生账号体系；财务开放接口明确只读。V2.2 支持异构数据库（MySQL 8.0 / SQL Server 2022），增加方言层与存量 SQL 改造清单。
+> 修订记录：V2.1 增加教师跨校区授课（账号-校区映射、按校区切换）、统一学生账号体系；财务开放接口明确只读。V2.2 支持异构数据库（MySQL 8.0 / SQL Server 2022），增加方言层与存量 SQL 改造清单。V2.3 按 **10 万注册 / 5 万同时在线 / 峰值 7–8 万 QPS** 增加 cell 路由配置、Caffeine 本地缓存、连接池与队列分片、MQ 预留。V2.4 为外校接入预留租户上下文、`tenant_id` 注入与租户级配置，不改变 V1 行为。V2.5 同步架构第 9 章：新增 `mobile/` 模块（设备、版本/灰度、`/m/**` 聚合、推送编排）、`PushGateway` 独立工程；明确 PC 端为浏览器 B/S，无桌面客户端代码；修正拦截器链顺序为 `TenantResolver → AppVersionGuard → AuthInterceptor → CampusRoutingInterceptor → DataScopeInterceptor`。
 
 ---
 
@@ -27,7 +27,7 @@
 
 | 关注点 | 现有实现 | V2 需要的改动 |
 |---|---|---|
-| 认证 | [JwtUtil](../backend/src/main/java/com/campus/security/JwtUtil.java) 签发 access/refresh，含 `tv` | claim 增加 `campus / st / sid / ds` |
+| 认证 | [JwtUtil](../backend/src/main/java/com/campus/security/JwtUtil.java) 签发 access/refresh，含 `tv` | claim 增加 `tid / campus / st / sid / ds` |
 | 拦截器 | [AuthInterceptor](../backend/src/main/java/com/campus/security/AuthInterceptor.java) 每请求查 `sys_user` 校验 `token_version` | 改为 Redis 快照优先，查库兜底；权限以缓存为准 |
 | 权限 | `@RequirePermission` + [CurrentUser](../backend/src/main/java/com/campus/security/CurrentUser.java) | 增加数据范围、校区、业务主体；学生端接口独立 |
 | 数据源 | `application.yml` 固定单 MySQL | 引入 dynamic-datasource：`central` + `campus_{code}` |
@@ -59,11 +59,24 @@ com.campus
 │   ├── mapper/               SysCampusMapper、SysCampusHealthMapper
 │   ├── service/              CampusService、CampusHealthService、UserCampusService
 │   └── vo/                   CampusVO、CampusHealthVO、CampusTestVO、CampusOption
+├── tenant/                   新增（V2.4 预留）：租户
+│   ├── config/               TenantContext、TenantResolver、TenantRoutingFilter
+│   ├── entity/               SysTenant
+│   ├── mapper/               SysTenantMapper
+│   └── service/              TenantService（V1 只返回租户 1，不做切换）
+├── mobile/                   新增（M2 启用，V1 建骨架）：移动端支撑
+│   ├── config/               AppVersionGuard（426 强更拦截）、MobileRequestContext
+│   ├── controller/           MConfigController、MHomeController、MDeviceController
+│   ├── dto/                  DeviceRegisterRequest
+│   ├── entity/               SysUserDevice、SysAppVersion、SysPushMessage
+│   ├── mapper/               SysUserDeviceMapper、SysAppVersionMapper、SysPushMessageMapper
+│   ├── service/              MobileConfigService、MobileHomeService、DeviceService、PushDispatchService
+│   └── vo/                   MConfigVO、MHomeVO、DeviceVO
 ├── infra/                    新增：基础设施
 │   ├── db/                   DbType、DbDialect、MySqlDialect、SqlServerDialect、DialectRegistry
 │   │                          CampusDataSourceFactory、SchemaVersionService、MultiDbPaginationInterceptor
 │   ├── redis/                RedisConfig、RedisKeys、RateLimitService、IdempotencyService、DistributedLock
-│   ├── cache/                AuthCacheService、CacheEvictor、MaintenanceSnapshotService
+│   ├── cache/                AuthCacheService、CacheEvictor
 │   └── queue/                EnrollmentQueueService、QueueDispatcher、QueueTicket、QueueStatus
 ├── portal/                   新增：学生自助
 │   ├── controller/           MyProfileController、MyScheduleController、MyGradeController、MyBillController
@@ -143,22 +156,23 @@ public class CampusRoutingInterceptor implements HandlerInterceptor {
 }
 ```
 
-注册顺序（`WebConfig`）：
+注册顺序（`WebConfig`，与架构 3.3 拦截器链一致）：
 
-1. `AuthInterceptor`（认证 + 接口权限）
-2. `CampusRoutingInterceptor`（校区解析 + 数据源切换）
-3. `MaintenanceGuard`（只读/维护拦截）
+1. `TenantResolver`（Host → 租户，V1 恒为 1）
+2. `AppVersionGuard`（仅移动端：低于最低版本返回 426；PC 端无 `X-OS` 头则跳过）
+3. `AuthInterceptor`（认证 + 接口权限）
+4. `CampusRoutingInterceptor`（校区解析 + 数据源切换）
+5. `MaintenanceGuard`（只读/维护拦截）
+6. `DataScopeInterceptor`（数据范围兜底）
 
-`/api/v1/auth/**`、`/actuator/**` 排除校区路由；`/open-api/**` 走独立鉴权过滤器。
+`/api/v1/auth/**`、`/actuator/**`、`/api/v1/m/config` 排除校区路由；`/open-api/**` 走独立鉴权过滤器。
 
-维护模式细则（与架构 4.5 对齐）：
+维护模式细则（与架构 4.4 对齐）：
 
 | 模式 | GET | 写请求 |
 |---|---|---|
 | 1 只读 | 正常 | 409（`BizException(409, "校区维护中，暂不可提交")`） |
-| 2 维护中 | 仅当 `MaintenanceSnapshotService.get(campus, path)` 命中时返回快照，否则 503 | 503 |
-
-`MaintenanceSnapshotService` 仅在正常模式下对 4 个学生端 GET（课表/成绩/账单/个人信息）写快照，TTL 10 分钟；写快照在响应成功后异步执行，失败不影响主流程。V1 只覆盖学生端 GET，管理端列表不做快照。
+| 2 维护中 | 403（仅超管可进） | 403 |
 
 #### `CampusService`
 
@@ -275,7 +289,7 @@ String createAccessToken(Long userId, String username, String realName,
         Long campusId, String subjectType, Long subjectId, String dataScope);
 ```
 
-claim 约定：`type / tv / campus / st / sid / ds`。refresh token 只带 `tv`，不带业务身份，刷新时重新组装。
+claim 约定：`type / tv / tid / campus / st / sid / ds`。`tid` 为租户，V1 固定 1，校验先放行。refresh token 只带 `tv`，不带业务身份，刷新时重新组装。
 
 #### `DataScopeHelper`
 
@@ -337,6 +351,9 @@ Redis 结构：
 
 `QueueDispatcher`：`@Scheduled(fixedDelayString = "${campus.queue.enroll.interval-ms:200}")`，逐个活跃开课放行 `batch-size`。
 
+- 队列 key 统一带 cell 前缀（`queue:enroll:{cell}:{offeringId}:...`），调度器只处理本 cell 的开课，避免全站扫描；各 cell 的放行速率独立配置。
+- 票据 TTL 到期自动清理，ZSET 中过期成员由调度器惰性剔除，不依赖额外清扫任务。
+
 `EnrollmentService.enroll` 调整：
 
 1. 若开课 `queueEnabled=1` 且处于窗口 → 校验票据状态 `ADMITTED`；
@@ -352,6 +369,7 @@ Redis 结构：
 | 保存校区配置 | `campus:meta:{code}` |
 | 开课增删改 | `academic:offerings:{campus}:{semester}` |
 | 选课/退课/成绩 | `portal:schedule:{studentId}:{semester}` |
+| 任意写操作 | 广播 `cache:evict:{key}`（Redis Pub/Sub）→ 各实例清除同名 Caffeine L1 条目 |
 
 ### 4.4 集成
 
@@ -499,6 +517,88 @@ public class SchemaVersionService {
 
 ---
 
+### 4.7 租户上下文（V2.4 预留，V1 行为不变）
+
+#### `TenantContext`
+
+```java
+Long getTenantId();          // 默认 1；未启用时恒为 1
+void set(Long tenantId);
+void clear();
+boolean isMultiTenant();
+```
+
+#### `TenantResolver`
+
+```java
+Long resolve(HttpServletRequest request);
+```
+
+解析顺序：
+
+1. `campus.tenant.enabled = false`（V1/M2 默认）→ 直接返回 1，**不查库、不读缓存**；
+2. 打开后：网关注入的 `X-Tenant-Code` → Caffeine 本地缓存 → 中心库 `sys_tenant`；
+3. JWT 中 `tid` 与解析结果不一致 → 403；
+4. `/platform/**`（平台运维）不适用租户，走独立鉴权域。
+
+#### 注入点
+
+| 位置 | 做法 |
+|---|---|
+| JWT | claim 增加 `tid`，V1 固定 1 |
+| 拦截器链 | `TenantResolver` → `AppVersionGuard`（移动端强更/灰度）→ `AuthInterceptor` → `CampusRoutingInterceptor` → `DataScopeInterceptor` |
+| MyBatis | `TenantLineInnerInterceptor` 按开关注册；V1 关闭，SQL 与现在完全一致 |
+| Redis | `RedisKeys` 统一拼接 `t:{tenant}:`；V1 可写死 `t:1:` |
+| 数据源 | key 由 `tenant:campus` 组成，T1 档位映射同一库 |
+| Outbox / 审计 | 写入时由上下文填充 `tenant_id` |
+
+#### 兼容约束
+
+- 开关关闭时拦截器直接放行，**不增加任何数据库或缓存调用**；
+- 打开后租户解析失败直接 403，**不兜底到租户 1**（防止串数据）；
+- 平台运维接口与租户业务接口不在同一鉴权域，token 不通用。
+
+### 4.8 移动端支撑与推送（M2 启用，V1 仅建骨架与表）
+
+#### 关键类
+
+| 类 | 职责 | 关键约束 |
+|---|---|---|
+| `AppVersionGuard` | 读取 `X-OS` / `X-App-Version`，低于 `min_supported_code` 直接返回 426（仅放行 `/m/config`） | PC 端无此头时跳过；不查库，走 L1 缓存（TTL 60 s） |
+| `MobileConfigService` | 组装 `/m/config`：强更门槛、灰度命中、公告、功能开关 | 灰度按 `userId` 哈希取模命中 `gray_ratio`；`latestVersion` 取已发布且命中的最高版本 |
+| `MobileHomeService` | 聚合 `/m/home`：个人信息、今日课表、待缴账单、未读通知、最近成绩 | 只调各业务域读服务（依赖规则 D7：不得直接调 Mapper）；payload ≤ 60 KB；支持 ETag（按 `userId + updatedAt` 生成） |
+| `DeviceService` | `POST /m/devices` 上报设备与推送令牌；退出登录/踢下线时解绑 | 唯一键 `uk_device(tenant_id, device_id)`，重复上报只更新 |
+| `PushDispatchService` | 消费 Outbox 推送事件，写 `sys_push_message`，调用 `PushGateway` | 业务事务不直接推；失败退避 1/5/30 s，超 3 次置 `FAILED` |
+| `PushGateway` 独立工程 | 封装 APNs / HarmonyOS Push Kit / 安卓厂商通道；令牌清理、到达率统计 | **独立部署（2 台 4C8G）**，不占业务集群；业务代码通过 `PushClient` 接口调用，不感知厂商 SDK（D8） |
+
+#### 接口
+
+`/api/v1/m/**` 的字段级定义见 [api-spec-v1.md](api-spec-v1.md) 3.17–3.18 与第 2 章清单，模块内不重复定义契约；接口实现必须与 api-spec 一致。
+
+#### 新增配置项
+
+```yaml
+campus:
+  mobile:
+    enabled: false                 # V1 关闭，M2 打开
+    push-gateway-url: http://push-gateway:8080
+    force-update-exempt-paths: /api/v1/m/config
+    gray-enabled: true
+```
+
+#### 移动端相关约定
+
+| 项 | 约定 |
+|---|---|
+| 令牌 | access + refresh 一次性轮换；refresh 重放判定为泄露（该设备全部失效 + 告警） |
+| 离线 | 仅课表/成绩/账单只读快照可缓存；**选课、缴费必须在线** |
+| 推送内容 | 只发摘要 + 业务 ID，不含成绩、金额、身份证 |
+| 版本支持 | 服务端兼容最近 6 个月客户端版本，接口只增字段不删字段 |
+
+> PC 端说明：PC 端就是浏览器 B/S，**无桌面客户端代码**（不引入 Electron/Tauri）。前端按 [architecture-v2.md](architecture-v2.md) 9.9.3 的验收项实现（首屏 ≤ 500 KB gzip、> 1,000 行服务端分页、A4 打印、防重复提交等）。
+
+---
+
 ## 5. 关键流程时序
 
 ### 5.1 登录
@@ -507,7 +607,7 @@ public class SchemaVersionService {
 前端 → AuthController.login
   → AuthService：校验密码/状态 → 读角色、权限、校区映射（`sys_user_campus`）
   → 取主校区映射的 subjectId；快照写入全部可访问校区
-  → JwtUtil 签发 access(含 campus/st/sid/ds) + refresh
+  → JwtUtil 签发 access(含 tid/campus/st/sid/ds) + refresh
   → 写 Redis auth:user:{id}
   → 返回 token、用户、角色、权限、菜单、校区、dataScope
 前端：学生 → /my/schedule；教职工 → /dashboard
@@ -529,7 +629,7 @@ Nginx → AuthInterceptor（JWT + Redis 快照 + tv 校验 + @RequirePermission�
 前端 → join(offeringId) → 票据（WAITING，排队号）
      → 轮询 status → ADMITTED
      → POST /enrollments（Idempotency-Key + 票据）
-     → 校验票据 → 唯一索引 + FOR UPDATE → 写入 → consume 票据
+     → 校验票据 → 原子条件更新扣减名额 + 唯一索引兜底 → 写入 → consume 票据
      → 删除课表缓存
 ```
 
@@ -538,8 +638,10 @@ Nginx → AuthInterceptor（JWT + Redis 快照 + tv 校验 + @RequirePermission�
 ```
 管理员 → PUT /campuses/{id}/maintenance {mode:1}
   → 更新 sys_campus → 刷新 CampusContext 缓存
-学生/教师请求 → MaintenanceGuard：写请求返回 409；读请求正常（或命中快照）
-前端 → 横幅「当前校区维护中，部分操作暂不可用」
+学生/教师请求 → MaintenanceGuard：
+  mode=1 只读：写请求 409，读请求正常
+  mode=2 维护中：全部请求 403（仅超管可进）
+前端 → 顶部横幅「校区维护中」，维护页展示预计恢复时间
 ```
 
 ### 5.5 健康检查
@@ -594,7 +696,7 @@ OutboxRelayScheduler（5s）→ 取 PENDING
 - 登录/刷新响应新增 `campus`、`campuses`（可切换校区列表）、`dataScope`、`needChangePwd`。
 - 所有 `GET` 接口补齐 `@RequirePermission`（含组织架构、教师 options）。
 - 选课接口支持可选请求头 `Idempotency-Key`；启用排队时要求票据。
-- 错误码新增：`409`（重复提交/维护只读）、`429`（限流）、`503`（校区维护）。
+- 错误码新增：`409`（重复提交/维护只读）、`403`（校区维护中）、`429`（限流）、`503`（依赖不可用）。
 
 ---
 
@@ -631,7 +733,7 @@ frontend/src/
 ### 7.3 状态与请求
 
 - `stores/auth.ts` 新增 `campus`、`campuses`、`dataScope`、`switchCampus(code)`（调用 `/auth/me` 或专用接口刷新用户信息）；切换后清空动态路由并重新加载。`campuses.length > 1 || isAllScope` 时显示校区切换器。
-- `api/http.ts`：新增对 `409`（维护/重复提交）、`429`（限流）、`503`（维护）的提示；维护状态保留登录态，不强制登出。
+- `api/http.ts`：新增对 `403`（维护中）、`409`（维护只读/重复提交）、`429`（限流）、`503`（依赖不可用）的提示；维护状态保留登录态，不强制登出。
 - `layout/index.vue`：顶部增加校区切换器（仅 `ALL` 范围可见）与维护横幅。
 
 ### 7.4 页面设计
@@ -665,15 +767,30 @@ spring:
           url: jdbc:mysql://${DB_HOST}:${DB_PORT}/campus_platform?...
           username: ${DB_USERNAME}
           password: ${DB_PASSWORD}
+          hikari:
+            maximum-pool-size: 25
+            minimum-idle: 5
 
 campus:
+  cell:
+    code: ${CELL_CODE:bj}                        # 实例所属 cell（V1 固定 bj）
+    route-enabled: ${CELL_ROUTE_ENABLED:false}   # V1 网关直连；M2 打开校区路由
+  cache:
+    local:                                       # Caffeine L1 本地缓存
+      enabled: true
+      ttl-seconds: 3
+      max-size: 20000
   db:
-    expected-schema-version: 2.2.0
+    expected-schema-version: 2.3.0
     mysql-url-template: jdbc:mysql://{host}:{port}/{db}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     sqlserver-url-template: jdbc:sqlserver://{host}:{port};databaseName={db};encrypt=true;trustServerCertificate=false;loginTimeout=3
   multi-campus:
     enabled: ${CAMPUS_MULTI_ENABLED:false}   # V1 上线切 true
     default-campus: BJ
+  tenant:
+    enabled: ${TENANT_ENABLED:false}         # 外校接入（V3）时打开
+    default-id: 1
+    header: X-Tenant-Code
   security:
     config-secret: ${CAMPUS_CONFIG_SECRET:}  # Base64 32 字节
     cors-allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
@@ -692,10 +809,12 @@ campus:
 
 - `com.baomidou:dynamic-datasource-spring-boot3-starter`
 - `spring-boot-starter-data-redis`
+- `com.github.ben-manes.caffeine:caffeine`（本地缓存 L1）
 - `spring-boot-starter-aop`
 - `spring-boot-starter-actuator`
 - `com.mysql:mysql-connector-j`（保留）
 - `com.microsoft.sqlserver:mssql-jdbc`（新增，支持 SQL Server 2022）
+- MQ（M2 引入）：`rocketmq-spring-boot-starter` 或 `spring-kafka`，业务侧通过统一事件接口投递，不直接依赖客户端
 
 ### 8.1 单库兼容模式
 
@@ -718,7 +837,7 @@ campus:
 | [EduCourseMapper.java](../backend/src/main/java/com/campus/academic/mapper/EduCourseMapper.java#L47)、[HrTeacherMapper.java](../backend/src/main/java/com/campus/hr/mapper/HrTeacherMapper.java#L56)、[DormRoomMapper.java](../backend/src/main/java/com/campus/dorm/mapper/DormRoomMapper.java#L53) | 去掉 `LIMIT`，改 MP 分页 |
 | [SysUserMapper.java](../backend/src/main/java/com/campus/system/mapper/SysUserMapper.java#L19)、[StuStudentMapper.java](../backend/src/main/java/com/campus/student/mapper/StuStudentMapper.java#L62)、[EduOfferingMapper.java](../backend/src/main/java/com/campus/academic/mapper/EduOfferingMapper.java#L58) | 去掉 `LIMIT`；行锁改 `DbDialect` |
 | [FinBillMapper.java](../backend/src/main/java/com/campus/finance/mapper/FinBillMapper.java#L49) | `NOW()` 改为参数传入 |
-| [JwtUtil.java](../backend/src/main/java/com/campus/security/JwtUtil.java) | access token 增加 campus/st/sid/ds |
+| [JwtUtil.java](../backend/src/main/java/com/campus/security/JwtUtil.java) | access token 增加 tid/campus/st/sid/ds |
 | [CurrentUser.java](../backend/src/main/java/com/campus/security/CurrentUser.java) | 增加校区、主体、数据范围 |
 | [AuthInterceptor.java](../backend/src/main/java/com/campus/security/AuthInterceptor.java) | Redis 快照优先；权限取快照；异常码保持 401/403 |
 | [AuthService.java](../backend/src/main/java/com/campus/auth/service/AuthService.java) | 组装主校区与全部校区映射；当前校区 subjectId；登录后写缓存；刷新时重建 |
@@ -738,6 +857,7 @@ campus:
 | [stores/auth.ts](../frontend/src/stores/auth.ts) | 校区、数据范围、切换校区 |
 | [api/http.ts](../frontend/src/api/http.ts) | 409/429/503 处理 |
 | [layout/index.vue](../frontend/src/layout/index.vue) | 校区切换器 + 维护横幅 |
+| `infra/cache/LocalCacheConfig`、`CacheEvictListener`（新增） | Caffeine L1 缓存配置与 Redis 广播失效监听 |
 
 新增文件按第 3 章包结构落地。
 
@@ -751,10 +871,11 @@ campus:
 | B1 | 中心库/校区库脚本（MySQL + SQL Server 双份）、迁移脚本、北京库初始化、统一学生账号与教师多校区映射 | 双库可启动；账号与映射齐全；两种方言均可初始化 |
 | B2 | 动态数据源（按 `db_type` 选驱动与方言）、校区管理页、健康监控、维护拦截 | 页面可配置/测试/切换/只读；结构版本可见 |
 | B3 | CurrentUser/JWT/AuthCache、统一账号与教师跨校区路由、角色与数据范围、学生端 4 页 | 权限矩阵与 SELF 校验通过；教师可切换任职校区且数据隔离 |
-| B4 | Redis 限流、缓存、幂等 | 限流生效；重复提交被拦截 |
-| B5 | 选课排队 + 压测 | 1000 QPS 无超卖，P95 达标 |
+| B4 | Redis Cluster 接入、Caffeine 本地缓存与失效广播、限流 | 缓存命中率 ≥ 90%；限流生效；停 Redis 可降级查库 |
+| B5 | 选课排队 + 压测（含 cell 标识与校区路由开关） | 单校区 1 万 QPS 无超卖，P95 达标；排队状态机正确 |
 | B6 | 集成模块骨架、Outbox、票据接口桩、财务只读契约 | 单测覆盖事件与适配器；开放接口仅 GET |
 | B7 | 收尾项（P0-3、组织架构页、安全三项、S2-9、脚本/README）+ 双数据库全量回归 | 回归清单在 MySQL 与 SQL Server 均全绿 |
+| B8 | 租户预留：`tenant_id` 字段、`TenantContext/Resolver`、JWT `tid`、Redis key 前缀、`sys_tenant` 初始化 | 开关关闭时与 V1 行为零差异；打开后单租户跑通，伪造租户头返回 403 |
 
 > B0/B1/B2 完成后即可让北京校区在新架构上跑通；B3-B5 决定“学生能不能用、高峰能不能用”；B6 只搭骨架，不联调。
 
@@ -781,6 +902,7 @@ campus:
 8. 限流与排队：超限返回 429；排队状态机正确。
 9. 财务只读：POST/PUT/DELETE 访问开放接口返回 405；GET 正常且无敏感字段。
 10. 方言矩阵：同一套用例在 MySQL 8.0 与 SQL Server 2022 各执行一遍；行锁、分页、批量写入、迁移脚本专项通过。
+11. 租户预留：`campus.tenant.enabled=false` 时接口与行为与改造前一致；打开后单租户可用，伪造 `X-Tenant-Code` 或篡改 JWT `tid` 返回 403。
 
 ### 11.2 非功能验收
 
@@ -788,9 +910,9 @@ campus:
 |---|---|
 | 构建 | 后端 `mvn package`、前端 `npm run build` 通过 |
 | 异构库 | MySQL 8.0 与 SQL Server 2022 均通过回归；结构版本一致；行锁/分页无差异缺陷 |
-| 压测 | 5000 在线、1000 QPS 选课：错误率 < 0.1%，P95 < 800ms |
+| 压测 | V1：单校区 1 万 QPS 选课，错误率 < 0.1%，P95 < 800ms；M2：5 万在线 / 7–8 万 QPS 全量压测达标 |
 | 降级 | 停止 Redis：登录可降级查库；选课回退限流模式；页面提示明确 |
-| 维护 | 只读模式下读正常、写 409；其他校区不受影响 |
+| 维护 | 只读模式：读正常、写 409；维护中：全部 403（仅超管可进）；其他校区不受影响 |
 | 安全 | CORS 白名单、默认口令告警、JWT secret 启动校验 |
 
 ### 11.3 兼容性
@@ -806,7 +928,11 @@ campus:
 | 风险 | 应对 |
 |---|---|
 | 动态数据源热加载失败 | 保存前强制“测试连接”；失败不允许启用 |
-| Redis 成为单点 | 降级查库 + 限流关闭 + 排队退化为限流；M2 Sentinel |
+| Redis 成为单点 | 降级查库 + 限流关闭 + 排队退化为限流；M2 Cluster + 主从 |
+| 本地缓存与 Redis 不一致 | 写后广播失效 + TTL 兜底；关键写路径（选课/缴费）读主库 |
+| cell 路由错误导致跨 cell 请求 | 网关按校区路由 + 应用校验 cell 归属；跨 cell 只读降级 |
+| 7–8 万 QPS 下连接池与线程池打满 | 按 cell 核算池上限、池满快速失败、限流前置、压测找拐点 |
+| MQ 重复消费/积压（M2） | 幂等消费 + 积压告警 + 死信队列；先非核心事件试点 |
 | 数据范围遗漏 | 统一走 `DataScopeHelper` + 代码评审检查项 + 学生端接口专项测试 |
 | 校区切换越权 | 双重校验（权限码 + dataScope）+ 审计 |
 | 教师跨校区映射缺失/不一致 | 目标校区无法开课或录入成绩 | 建档强制绑定 + 每日巡检 + 明确提示 |
@@ -817,5 +943,7 @@ campus:
 | 驱动/数据库升级不兼容 | 连接失败或类型映射异常 | 锁定驱动版本矩阵；预发先验证；结构脚本双份评审 |
 | 迁移数据不一致 | 迁移前后行数/校验和比对；旧库保留 7 天 |
 | 前后端并行改动冲突 | 按批次提交，后端先合入、前端跟随；独立包减少冲突 |
+| 租户预留引入隐式开销 | 每条 SQL 多一次判断、性能下降 | 开关关闭时零调用；只加字段不改索引前缀；压测对比开关前后 QPS |
+| 租户上下文被绕过 | 跨租户越权 | 服务层强制注入、拦截器统一入口、专项越权用例、代码评审检查项 |
 
-待确认项与 [architecture-v2.md](architecture-v2.md) 第 11 章一致：数据库版本、峰值指标、资源形态、学生初始密码、跨校区课表是否合并、学号是否全国唯一。
+待确认项与 [architecture-v2.md](architecture-v2.md) 第 16.3 节一致：数据库版本、峰值指标、资源形态、学生初始密码、跨校区课表是否合并、学号是否全国唯一。

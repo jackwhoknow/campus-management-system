@@ -2,13 +2,13 @@
 
 | 项 | 内容 |
 |---|---|
-| 文档版本 | V2.2 |
+| 文档版本 | V2.5 |
 | 状态 | 设计定稿（待评审） |
-| 依据 | [architecture-v2.md](architecture-v2.md) 第 3、4 章 |
+| 依据 | [architecture-v2.md](architecture-v2.md) 第 3、4、9 章 |
 | 基础脚本 | [schema.sql](../backend/src/main/resources/db/schema.sql)、[data.sql](../backend/src/main/resources/db/data.sql) |
 | 数据库 | MySQL 8.0（utf8mb4）；demo 使用 H2 MySQL 模式 |
 
-> 修订记录：V2.1 新增 `sys_user_campus`（统一账号 × 多校区映射），支持教师跨校区授课与全校学生统一账号；明确财务数据只读约束。V2.2 支持 MySQL 8.0 与 SQL Server 2022 异构校区库，补充类型映射、方言规范与结构版本管理。
+> 修订记录：V2.1 新增 `sys_user_campus`（统一账号 × 多校区映射），支持教师跨校区授课与全校学生统一账号；明确财务数据只读约束。V2.2 支持 MySQL 8.0 与 SQL Server 2022 异构校区库，补充类型映射、方言规范与结构版本管理。V2.3 按 **10 万注册 / 5 万同时在线 / 峰值 7–8 万 QPS** 重新核算数据量、连接数、存储与带宽。V2.4 为外校接入预留 `tenant_id` 与 `sys_tenant`，账号唯一性改为“租户内唯一”（V1 行为不变）。V2.5 同步架构第 9 章客户端架构：中心库新增 `sys_user_device`（设备与推送令牌）、`sys_app_version`（版本与灰度）、`sys_push_message`（推送记录）；`sys_tenant.db_mode` 默认值改为 T2 独立库；PC 端为浏览器 B/S，无桌面客户端相关表。
 
 ---
 
@@ -51,6 +51,7 @@
 
 | 字段 | 类型 | 允许空 | 默认 | 说明 |
 |---|---|---|---|---|
+| `tenant_id` | BIGINT | 否 | 1 | 租户（学校）ID，1 = 本校；外校接入时才有其他值 |
 | `campus_id` | BIGINT | 否 | 1 | **主校区** ID，关联 `sys_campus.id`（应用层校验） |
 | `subject_type` | VARCHAR(10) | 是 | NULL | 主校区绑定缓存：`STAFF`（教职工）/ `STUDENT`（学生） |
 | `subject_id` | BIGINT | 是 | NULL | 主校区绑定缓存：对应校区库中 `hr_teacher.id` 或 `stu_student.id`；权威来源为 `sys_user_campus` |
@@ -59,16 +60,19 @@
 索引：
 
 ```sql
-ALTER TABLE sys_user ADD COLUMN campus_id BIGINT NOT NULL DEFAULT 1,
+ALTER TABLE sys_user ADD COLUMN tenant_id BIGINT NOT NULL DEFAULT 1,
+  ADD COLUMN campus_id BIGINT NOT NULL DEFAULT 1,
   ADD COLUMN subject_type VARCHAR(10) NULL,
   ADD COLUMN subject_id BIGINT NULL,
   ADD COLUMN need_change_pwd TINYINT NOT NULL DEFAULT 0;
 
 CREATE INDEX idx_user_campus ON sys_user (campus_id);
 CREATE UNIQUE INDEX uk_user_subject ON sys_user (campus_id, subject_type, subject_id);
+-- 账号唯一性：V1 仍是全局唯一；外校接入后由 uk_tenant_username 保证租户内唯一
+CREATE UNIQUE INDEX uk_tenant_username ON sys_user (tenant_id, username);
 ```
 
-> 教职工与学生共享 `sys_user`，`username` 全局唯一（学生用学号、教师用工号）。`sys_user` 上的 `subject_type/subject_id` 只表示主校区绑定，多校区任职/就读关系以 3.1.4 的 `sys_user_campus` 为准。
+> 教职工与学生共享 `sys_user`，`username` 在**租户内唯一**（学生用学号、教师用工号）。本校只有 `tenant_id = 1`，因此 `uk_tenant_username` 等价于原有的全局唯一，V1 行为不变；外校接入后同名学号不再冲突。`sys_user` 上的 `subject_type/subject_id` 只表示主校区绑定，多校区任职/就读关系以 3.1.4 的 `sys_user_campus` 为准。
 
 #### 3.1.2 `sys_role`（角色）
 
@@ -319,6 +323,137 @@ CREATE TABLE sys_schema_version (
 
 ---
 
+### 3.9 `sys_tenant`（租户/学校，下一版启用，V1 只建表并初始化 1 条）
+
+```sql
+CREATE TABLE sys_tenant (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  code VARCHAR(30) NOT NULL COMMENT '租户编码，对应域名前缀',
+  name VARCHAR(100) NOT NULL COMMENT '学校名称',
+  short_name VARCHAR(50),
+  db_mode VARCHAR(10) NOT NULL DEFAULT 'ISOLATED_DB' COMMENT 'SHARED(T1)/ISOLATED_DB(T2，默认)/ISOLATED_INSTANCE(T3)',
+  deploy_mode VARCHAR(20) NOT NULL DEFAULT 'HOSTED' COMMENT 'HOSTED/CLOUD/BYOC/SELF_HOSTED/BORROWED',
+  contact_name VARCHAR(50),
+  contact_phone VARCHAR(30),
+  max_users INT NOT NULL DEFAULT 100000 COMMENT '用户数配额',
+  max_qps INT NOT NULL DEFAULT 80000 COMMENT '峰值 QPS 配额',
+  max_storage_gb INT NOT NULL DEFAULT 500,
+  expire_at DATETIME COMMENT '服务到期时间',
+  feature_flags VARCHAR(500) COMMENT '租户级功能开关 JSON',
+  status TINYINT NOT NULL DEFAULT 1 COMMENT '0停用/1启用',
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_tenant_code (code)
+);
+```
+
+- V1/M2 只初始化 `id = 1 / code = 'default'`（本校），业务代码默认取 1，不做租户切换。
+- **数据源仍以 `sys_campus` 为单位配置**，租户只做聚合与路由：T2/T3 档位下该校区的库地址指向该租户自己的实例；T1 档位下多个租户共享同一实例，靠 `tenant_id` 行级隔离。
+- `db_mode` 对应架构 4.5 的三档隔离（T1 共享库仅试用、**T2 独立库为默认**、T3 独立实例）；`deploy_mode` 对应架构附录 B.3 的五种部署形态。
+- 配额字段只存不用，V3 由网关与租户服务读取执行。
+- 计费相关表（账单、用量）留到 V3 设计，避免现在引入无数据的表。
+
+### 3.10 `sys_user_device`（移动端设备与推送令牌，M2 启用，V1 建表预留）
+
+```sql
+CREATE TABLE sys_user_device (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  tenant_id BIGINT NOT NULL DEFAULT 1,
+  user_id BIGINT NOT NULL COMMENT '中心库账号 ID',
+  device_id VARCHAR(64) NOT NULL COMMENT '客户端生成的设备唯一标识',
+  platform VARCHAR(10) NOT NULL COMMENT 'ANDROID/IOS/HARMONY',
+  os_version VARCHAR(20),
+  device_model VARCHAR(50),
+  app_version_code INT NOT NULL DEFAULT 0,
+  app_version_name VARCHAR(20),
+  push_token VARCHAR(255) COMMENT '厂商推送令牌（加密存储可空）',
+  push_enabled TINYINT NOT NULL DEFAULT 1 COMMENT '0关闭/1开启',
+  last_active_time DATETIME,
+  status TINYINT NOT NULL DEFAULT 1 COMMENT '0已解绑/1有效',
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_device (tenant_id, device_id),
+  KEY idx_device_user (user_id, status),
+  KEY idx_device_push (platform, status)
+);
+```
+
+- 一个 `user_id` 可有多台设备；`uk_device` 保证同一设备重复上报只更新不新增。
+- 退出登录/被踢下线/厂商返回 token 无效时置 `status = 0` 并清空 `push_token`。
+- 设备管理页"查看登录设备 / 退出其他设备"读此表 + token 版本。
+
+### 3.11 `sys_app_version`（移动端版本与灰度，M2 启用，V1 建表预留）
+
+```sql
+CREATE TABLE sys_app_version (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  tenant_id BIGINT NOT NULL DEFAULT 1,
+  platform VARCHAR(10) NOT NULL COMMENT 'ANDROID/IOS/HARMONY',
+  version_code INT NOT NULL COMMENT '内部版本号，比较用',
+  version_name VARCHAR(20) NOT NULL COMMENT '展示版本号，如 1.2.0',
+  min_supported_code INT NOT NULL DEFAULT 0 COMMENT '低于此版本强制升级（返回 426）',
+  force_update TINYINT NOT NULL DEFAULT 0 COMMENT '1强制/0建议',
+  gray_ratio INT NOT NULL DEFAULT 100 COMMENT '灰度比例 0–100（按 user_id 哈希）',
+  gray_campus_ids VARCHAR(200) COMMENT '灰度校区 ID，逗号分隔，空=全校区',
+  download_url VARCHAR(255) COMMENT '下载地址（iOS 为商店链接）',
+  release_note VARCHAR(500),
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0草稿/1发布/2下线',
+  publish_time DATETIME,
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  create_by BIGINT,
+  update_by BIGINT,
+  version INT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_app_version (tenant_id, platform, version_code),
+  KEY idx_app_version_platform (platform, status, version_code)
+);
+```
+
+- 由 `/api/v1/m/config` 读取：`min_supported_code` 取该平台已发布版本中的最大值；`latestVersion` 取 `status=1` 且灰度命中的最高版本。
+- `version_code` 必须单调递增；灰度比例调整无需发版，配置即生效。
+
+### 3.12 `sys_push_message`（推送记录，M2 启用，V1 建表预留）
+
+```sql
+CREATE TABLE sys_push_message (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  tenant_id BIGINT NOT NULL DEFAULT 1,
+  event_id VARCHAR(64) COMMENT '幂等键，同一业务事件只推一次',
+  user_id BIGINT NOT NULL,
+  device_id BIGINT COMMENT 'sys_user_device.id，为空表示全部设备',
+  platform VARCHAR(10) NOT NULL,
+  title VARCHAR(100),
+  body VARCHAR(255) COMMENT '仅摘要 + 业务 ID，不含成绩/金额/身份证',
+  biz_type VARCHAR(30) COMMENT 'GRADE/BILL/APPROVAL/NOTICE',
+  biz_id VARCHAR(64),
+  status VARCHAR(10) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/SENT/FAILED',
+  retry_count INT NOT NULL DEFAULT 0,
+  next_retry_time DATETIME,
+  sent_time DATETIME,
+  last_error VARCHAR(500),
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_push_event (tenant_id, event_id, user_id, device_id),
+  KEY idx_push_status (status, next_retry_time),
+  KEY idx_push_user_time (user_id, create_time)
+);
+```
+
+- 推送由业务事务写 Outbox → 推送网关消费后落此表并投递；失败退避 1/5/30 s，超 3 次置 `FAILED`。
+- 频控：单用户单日 ≤ 20 条；22:00–07:00 不推非紧急消息（网关按 `biz_type` 判定）。
+- 保留 30 天后按分区归档；到达率统计基于 `status = 'SENT'` 与厂商回执。
+
+---
+
 ## 4. 校区库设计
 
 ### 4.1 表归属
@@ -380,9 +515,17 @@ CREATE TABLE fin_payment_record (
 
 V1 不新增字段：账号关联走中心库 `subject_id`。若后续需要“学生自助注册/找回密码”，再补 `user_id` 或 `bind_time`。
 
+#### 4.2.4 租户字段约定（外校接入预留）
+
+- **中心库所有表**（`sys_*`、`rpt_*`）新表建表即带 `tenant_id BIGINT NOT NULL DEFAULT 1`。
+- **校区库业务表**同样预留 `tenant_id`（默认 1），用于外校“共享库”档位（T1）的行级隔离；本校每租户独立库（T2）时该字段恒为 1。
+- **索引策略**：`tenant_id` 不加入现有查询索引前缀，V1 执行计划与现在完全一致；启用 T1 共享档时，再对高频查询补 `(tenant_id, xxx)` 组合索引。
+- **约束**：唯一键需带 `tenant_id`（如 `uk_enrollment(tenant_id, student_id, offering_id)`），否则跨租户会误判重复。V1 只有租户 1，等价于原约束。
+- 逻辑删除、乐观锁、审计字段（`create_by/update_by/version/deleted`）保持不变。
+
 ### 4.3 索引优化
 
-在现有索引基础上补充（按 2000+ 在线查询模式）：
+在现有索引基础上补充（按 5 万同时在线 / 7–8 万 QPS 的查询模式）：
 
 ```sql
 -- 开课列表：按学期 + 状态 + 课程/教师
@@ -611,16 +754,30 @@ backend/src/main/resources/db/
 
 ## 9. 容量与增长估算
 
-| 表 | 单校区规模（3 万学生） | 年增长 | 说明 |
-|---|---|---|---|
-| `stu_student` | 3 万 | 1 万 | 主数据 |
-| `edu_enrollment` | 60 万 | 20 万 | 每生每学期约 6-8 门 |
-| `fin_bill` | 12 万 | 4 万 | 学费 + 住宿费等 |
-| `dorm_assignment` | 3 万 | — | 在住 + 历史 |
-| `sys_audit_log` | 500 万/年 | — | 建议 M2 分区或独立库 |
-| `sys_outbox_event` | 50 万/年 | — | 已投递可归档 |
+口径：**10 万注册用户、5 万同时在线、峰值 7–8 万 QPS**（见 [architecture-v2.md](architecture-v2.md) 5.1）。
 
-连接数核算（详见架构 5.6）：单实例对单校区池上限 16，4 实例最坏 64；MySQL `max_connections ≥ 500`。
+| 表 | 单校区（3 万学生） | 全校 6 校区 | 年增长 | 说明 |
+|---|---|---|---|---|
+| `stu_student` | 3 万 | 10 万 | 1–2 万 | 主数据，含在读与近届 |
+| `edu_enrollment` | 60 万 | 约 400 万 | 约 100 万 | 每生每学期 6–8 门 |
+| `fin_bill` | 12 万 | 约 80 万 | 约 25 万 | 学费 + 住宿费等 |
+| `dorm_assignment` | 3 万 | 20 万 | — | 在住 + 历史 |
+| `sys_audit_log` | 500 万/年 | 约 3000 万/年 | — | 必须分区或转独立归档库（M2） |
+| `sys_outbox_event` | 50 万/年 | 约 300 万/年 | — | 已投递归档 |
+
+**存储**：单校区库 30–50 GB（含索引与 3–5 年数据），中心库 20–40 GB；审计与 Outbox 独立归档库，避免拖慢在线库。
+
+**连接数**（详见架构 5.6）：
+
+- 按 cell 拆分：北京 cell 12–20 实例、其余校区各 4–8 实例、平台 cell 8–12 实例；每实例对所属库池上限 25。
+- 单校区最坏连接：20 × 25 = 500；平台 cell 12 × 25 = 300；全站约 1200–1500。
+- 主库 `max_connections` ≥ 800；只读副本单独核算，SQL Server 同步核对连接上限与 `max worker threads`。
+
+**Redis**：缓存条目约 200–500 万（账号快照/权限/开课/课表/字典），Cluster 内存 32–64 GB；峰值缓存读约 7 万 QPS，命中率目标 ≥ 95%。
+
+**带宽**：5 万在线按人均 20 KB/min 估算约 100 Mbps 持续出口，接口峰值预留 200–500 Mbps；静态资源走 CDN 或接入层缓存。
+
+**外校接入后（V3 预留）**：平台聚合 100–300 万注册，`sys_user` 约 300 万行（< 5 GB），`sys_user_campus` 约 350 万行；业务数据仍按租户与校区分散，不集中到单一库；审计每年数亿条，必须按月分区 + 归档库，在线只保留 6 个月。
 
 ---
 
@@ -635,7 +792,9 @@ backend/src/main/resources/db/
 | 住宿床位 | `uk_room_bed(room_id, bed_no)` + 容量校验 |
 | 跨库引用 | 应用层校验 + 每日巡检 |
 | 外部事件 | Outbox + 事件 ID 幂等 |
-| 统一账号学号唯一 | `sys_user.username` 唯一索引；建档前查重 |
+| 统一账号学号唯一 | 租户内唯一：`uk_tenant_username(tenant_id, username)`；V1 只有租户 1，等价全局唯一 |
+| 跨租户隔离 | 服务层强制注入 `tenant_id`；禁止前端传参；T1 档位下所有查询带租户条件 |
+| 租户配额 | `sys_tenant.max_users/max_qps` 由网关与租户服务执行；超限只影响本租户 |
 | 教师跨校区开课 | 目标校区必须存在该教师的 `sys_user_campus` 映射，且 `subject_id` 与 `hr_teacher.id` 一致 |
 | 财务只读 | 开放接口无写方法；汇总表仅同步任务可写，业务侧只读 |
 | 结构版本 | 每库 `sys_schema_version` 与发布基线一致；落后阻断发布 |

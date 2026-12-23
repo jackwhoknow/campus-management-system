@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800">
+<title>图 3  分层职责与前后端边界</title>
+<defs>
+  <marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker>
+  <marker id="a-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F3864"/></marker>
+  <marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E6E"/></marker>
+  <marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A227"/></marker>
+</defs>
+<rect width="1240" height="800" fill="#FFFFFF"/>
+<text x="24" y="34" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="bold" fill="#1F3864">图 3  分层职责与前后端边界</text>
+<text x="24" y="62" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#64748B" text-anchor="start" font-weight="normal">同一规则只在一个地方实现；跨层重复实现是缺陷，不是“双保险”</text>
+<rect x="28" y="78" width="1184" height="36" rx="6" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="38" y="101" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#FFFFFF" text-anchor="start" font-weight="bold">层</text>
+<text x="210" y="101" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#FFFFFF" text-anchor="start" font-weight="bold">位置（代码落地）</text>
+<text x="514" y="101" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#FFFFFF" text-anchor="start" font-weight="bold">归属</text>
+<text x="614" y="101" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#FFFFFF" text-anchor="start" font-weight="bold">该层负责</text>
+<text x="948" y="101" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#FFFFFF" text-anchor="start" font-weight="bold">禁止</text>
+<rect x="28" y="114" width="1184" height="62" rx="6" fill="#F4F1E9" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<rect x="28" y="114" width="5" height="62" rx="2" fill="#C9A227" stroke="#C9A227" stroke-width="1.4" opacity="1"/>
+<text x="42" y="151" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#1F2937" text-anchor="start" font-weight="bold">L0 接入</text>
+<text x="210" y="151" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">Nginx / WAF</text>
+<rect x="514" y="130" width="72" height="28" rx="14" fill="#C9A227" stroke="#C9A227" stroke-width="1.4" opacity="1"/>
+<text x="550" y="149" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="bold">运维</text>
+<text x="614" y="151" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">TLS、限流、路由、静态资源、强更拦截</text>
+<text x="948" y="151" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#A63A2E" text-anchor="start" font-weight="normal">写任何业务判断</text>
+<rect x="28" y="184" width="1184" height="62" rx="6" fill="#E8F1F0" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<rect x="28" y="184" width="5" height="62" rx="2" fill="#0F6E6E" stroke="#0F6E6E" stroke-width="1.4" opacity="1"/>
+<text x="42" y="221" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#1F2937" text-anchor="start" font-weight="bold">L1 表现</text>
+<text x="210" y="221" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">frontend/src/views/**</text>
+<rect x="514" y="200" width="72" height="28" rx="14" fill="#0F6E6E" stroke="#0F6E6E" stroke-width="1.4" opacity="1"/>
+<text x="550" y="219" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="bold">前端</text>
+<text x="614" y="221" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">页面结构、交互、格式化、体验级校验</text>
+<text x="948" y="221" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#A63A2E" text-anchor="start" font-weight="normal">把前端校验当安全边界</text>
+<rect x="28" y="254" width="1184" height="62" rx="6" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<rect x="28" y="254" width="5" height="62" rx="2" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="42" y="291" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#1F2937" text-anchor="start" font-weight="bold">L2 接口</text>
+<text x="210" y="291" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">controller/**</text>
+<rect x="514" y="270" width="72" height="28" rx="14" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="550" y="289" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="bold">后端</text>
+<text x="614" y="291" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">参数校验、权限注解、DTO↔VO、组装 R&lt;T&gt;</text>
+<text x="948" y="291" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#A63A2E" text-anchor="start" font-weight="normal">写业务逻辑、直接调 Mapper</text>
+<rect x="28" y="324" width="1184" height="62" rx="6" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<rect x="28" y="324" width="5" height="62" rx="2" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="42" y="361" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#1F2937" text-anchor="start" font-weight="bold">L3 应用编排</text>
+<text x="210" y="361" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">service/**</text>
+<rect x="514" y="340" width="72" height="28" rx="14" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="550" y="359" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="bold">后端</text>
+<text x="614" y="361" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">用例编排、事务边界、数据范围、幂等</text>
+<text x="948" y="361" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#A63A2E" text-anchor="start" font-weight="normal">拼 SQL、返回 Entity</text>
+<rect x="28" y="394" width="1184" height="62" rx="6" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<rect x="28" y="394" width="5" height="62" rx="2" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="42" y="431" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#1F2937" text-anchor="start" font-weight="bold">L4 领域规则</text>
+<text x="210" y="431" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">service/domain · common/data</text>
+<rect x="514" y="410" width="72" height="28" rx="14" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="550" y="429" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="bold">后端</text>
+<text x="614" y="431" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">名额扣减、状态机、唯一性、越权判定</text>
+<text x="948" y="431" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#A63A2E" text-anchor="start" font-weight="normal">放到 Controller 或前端</text>
+<rect x="28" y="464" width="1184" height="62" rx="6" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<rect x="28" y="464" width="5" height="62" rx="2" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="42" y="501" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#1F2937" text-anchor="start" font-weight="bold">L5 数据访问</text>
+<text x="210" y="501" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">mapper/** + XML</text>
+<rect x="514" y="480" width="72" height="28" rx="14" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="550" y="499" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="bold">后端</text>
+<text x="614" y="501" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">SQL、方言适配、索引友好</text>
+<text x="948" y="501" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#A63A2E" text-anchor="start" font-weight="normal">业务判断、字符串拼接 SQL</text>
+<rect x="28" y="534" width="1184" height="62" rx="6" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<rect x="28" y="534" width="5" height="62" rx="2" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="42" y="571" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#1F2937" text-anchor="start" font-weight="bold">L6 存储</text>
+<text x="210" y="571" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">MySQL / Redis</text>
+<rect x="514" y="550" width="72" height="28" rx="14" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="550" y="569" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="bold">后端</text>
+<text x="614" y="571" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">唯一索引、原子更新、缓存与过期</text>
+<text x="948" y="571" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#A63A2E" text-anchor="start" font-weight="normal">前端直连、跨库联表</text>
+<rect x="28" y="604" width="1184" height="62" rx="6" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1" opacity="1"/>
+<rect x="28" y="604" width="5" height="62" rx="2" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="42" y="641" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#1F2937" text-anchor="start" font-weight="bold">L7 集成</text>
+<text x="210" y="641" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">integration/**</text>
+<rect x="514" y="620" width="72" height="28" rx="14" fill="#1F3864" stroke="#1F3864" stroke-width="1.4" opacity="1"/>
+<text x="550" y="639" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="bold">后端</text>
+<text x="614" y="641" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">外部调用、签名、超时重试、Outbox</text>
+<text x="948" y="641" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#A63A2E" text-anchor="start" font-weight="normal">前端直连外部系统（仅跳转）</text>
+<rect x="28" y="690" width="580" height="34" rx="6" fill="#F4F1E9" stroke="#C9A227" stroke-width="1.2" opacity="1"/>
+<text x="40" y="712" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">前端 6 条铁律：契约渲染、四态齐全、按钮权限仅显隐、写请求带幂等键、分页参数按文档、埋点脱敏。</text>
+<rect x="632" y="690" width="580" height="34" rx="6" fill="#F4F1E9" stroke="#C9A227" stroke-width="1.2" opacity="1"/>
+<text x="644" y="712" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">后端 6 条铁律：方法必有权限注解、数据范围在 Service、返回 VO、写操作幂等、错误码可控、接口只增不删。</text>
+<rect x="28" y="736" width="1184" height="34" rx="6" fill="#F4F1E9" stroke="#C9A227" stroke-width="1.2" opacity="1"/>
+<text x="40" y="758" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#1F2937" text-anchor="start" font-weight="normal">争论仲裁：任何“这条规则该谁写”的分歧，以本图层级为准；同一规则在两处实现，删掉其中一处（通常删前端的）。</text>
+</svg>
